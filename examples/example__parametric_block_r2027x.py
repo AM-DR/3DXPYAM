@@ -82,7 +82,7 @@ def build_parametric_block():
     part.update()
 
     # 3. Four vertical corner chamfers (4 x 4 mm)
-    edge_refs = snapshot_topology_refs(sel, pad, "Topology.Edge,sel")
+    edge_refs = snapshot_topology_refs(sel, pad, "Topology.Edge,sel", part=part)
     corner_edges = []
     for rf in edge_refs:
         try:
@@ -109,7 +109,7 @@ def build_parametric_block():
         part.update()
 
     # 4. Centered Ø12 through-hole on top face (Z = 20 mm)
-    face_refs = snapshot_topology_refs(sel, body, "Topology.Face,sel")
+    face_refs = snapshot_topology_refs(sel, body, "Topology.Face,sel", part=part)
     top_face = ref_xy
     for rf in face_refs:
         try:

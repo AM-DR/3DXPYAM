@@ -357,6 +357,7 @@ class TestCorePackage(unittest.TestCase):
         self.assertIn("open_part_in_physical_product", str(ctx.exception))
 
     def test_ribbed_bracket_example_analytical_volume_and_importable(self):
+        import ast
         import importlib.util
         from pathlib import Path
 
@@ -368,6 +369,108 @@ class TestCorePackage(unittest.TestCase):
         # Base (18,651.86) + Upper Boss (18,762.01) + Rib (3,087.00) - Hole (5,301.44) = 35,199.44 mm^3
         vol = mod.analytical_volume_mm3()
         self.assertAlmostEqual(vol, 35199.4376, places=2)
+
+        # Regression guard: Circle2D.CenterPoint fails with COM E_FAIL if read before assignment.
+        # Ensure every `.center_point` access in the example is an assignment (Store), never a read (Load).
+        tree = ast.parse(ex_path.read_text(encoding="utf-8"))
+        cp_nodes = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute) and node.attr == "center_point"
+        ]
+        self.assertGreaterEqual(len(cp_nodes), 3, "Expected explicit center_point assignments for all arcs/circles")
+        for node in cp_nodes:
+            self.assertIsInstance(
+                node.ctx,
+                ast.Store,
+                f"Never read Circle2D.center_point before assignment (line {node.lineno})",
+            )
+
+    def test_topology_search_localization_and_part_services_fallback(self):
+        from pycatia3dx import resolve_topology_search_query, snapshot_topology_refs
+
+        # 1. French CATSearch.CATNls localization: Topology.Edge,sel -> Topologie.Arête,sel
+        fr_catalog = {
+            "Topology.Workshop": "Topologie",
+            "CGMFace": "Face",
+            "CGMEdge": "Arête",
+            "CGMVertex": "Sommet",
+        }
+        app_fr = MagicMock()
+        app_fr.SystemService.GetMessage.side_effect = lambda cat, key, params, default: fr_catalog.get(key, default)
+        self.assertEqual(resolve_topology_search_query(app_fr, "Topology.Edge,sel"), ("Topologie.Arête,sel", 1))
+        self.assertEqual(resolve_topology_search_query(app_fr, "Topology.Face,sel"), ("Topologie.Face,sel", 2))
+        self.assertEqual(resolve_topology_search_query(app_fr, "Topology.Vertex,sel"), ("Topologie.Sommet,sel", 0))
+
+        # 2. German & Japanese localization
+        de_catalog = {"Topology.Workshop": "Topologie", "CGMFace": "Teilfläche", "CGMEdge": "Kante"}
+        app_de = MagicMock()
+        app_de.SystemService.GetMessage.side_effect = lambda cat, key, params, default: de_catalog.get(key, default)
+        self.assertEqual(resolve_topology_search_query(app_de, "Topology.Edge,sel"), ("Topologie.Kante,sel", 1))
+        self.assertEqual(resolve_topology_search_query(app_de, "Topology.Face,sel"), ("Topologie.Teilfläche,sel", 2))
+
+        jp_catalog = {"Topology.Workshop": "トポロジー", "CGMEdge": "エッジ"}
+        app_jp = MagicMock()
+        app_jp.SystemService.GetMessage.side_effect = lambda cat, key, params, default: jp_catalog.get(key, default)
+        self.assertEqual(resolve_topology_search_query(app_jp, "Topology.Edge,sel"), ("トポロジー.エッジ,sel", 1))
+
+        # 3. snapshot_topology_refs uses localized French query first
+        sel_fr = MagicMock()
+        sel_fr.com_object.Application = app_fr
+        sel_fr.application = app_fr
+        sel_fr.count = 1
+        ref_edge = MagicMock()
+        sel_fr.item.return_value = MagicMock(reference=ref_edge)
+
+        out_fr = snapshot_topology_refs(sel_fr, MagicMock(), "Topology.Edge,sel")
+        self.assertEqual(out_fr, [ref_edge])
+        sel_fr.search.assert_called_once_with("Topologie.Arête,sel")
+
+        # 4. Fallback to language-independent CATPartServices.GetSubElements when Selection.Search raises COM E_FAIL
+        sel_fail = MagicMock()
+        sel_fail.search.side_effect = RuntimeError("COM E_FAIL: La méthode Search a échoué")
+
+        sub_ref_com = MagicMock(name="SubEdgeRef")
+        sub_refs_coll = MagicMock()
+        sub_refs_coll.Count = 1
+        sub_refs_coll.Item.return_value = sub_ref_com
+
+        psvc = MagicMock()
+        psvc.GetSubElements.return_value = sub_refs_coll
+        part_mock = MagicMock()
+        part_mock.com_object.GetItem.return_value = psvc
+        pad_mock = MagicMock()
+
+        out_fb = snapshot_topology_refs(sel_fail, pad_mock, "Topology.Edge,sel", part=part_mock)
+        self.assertEqual(len(out_fb), 1)
+        self.assertIs(out_fb[0].com_object, sub_ref_com)
+        psvc.GetSubElements.assert_called_once_with(pad_mock.com_object, 1, False)
+
+    def test_sketch_absolute_axis_vbscript_fallback(self):
+        from pycatia3dx.sketcher.sketch import Sketch
+
+        # Direct COM raises DISP_E_TYPEMISMATCH -> falls back cleanly to VBScript Evaluate
+        sk_com = MagicMock()
+        sk_com.SetAbsoluteAxisData.side_effect = RuntimeError("DISP_E_TYPEMISMATCH")
+        sk_com.GetAbsoluteAxisData.side_effect = RuntimeError("DISP_E_BADPARAMCOUNT")
+        # Simulate French/German locale comma decimals returned by VBScript stringification
+        sk_com.Application.SystemService.Evaluate.side_effect = [
+            True,
+            "0,0;0,0;0,0;1,0;0,0;0,0;0,0;0,0;1,0",
+        ]
+
+        sk = Sketch(sk_com)
+        axis = (0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+        sk.set_absolute_axis_data(axis)
+        set_call = sk_com.Application.SystemService.Evaluate.call_args_list[0]
+        self.assertEqual(set_call.args[2], "pycatiaSetAxisData")
+        self.assertFalse(set_call.args[2].startswith("_"))
+        self.assertEqual(set_call.args[3], [sk_com, *axis])
+
+        got = sk.get_absolute_axis_data()
+        self.assertEqual(got, axis)
+        get_call = sk_com.Application.SystemService.Evaluate.call_args_list[1]
+        self.assertEqual(get_call.args[2], "pycatiaGetAxisData")
+        self.assertFalse(get_call.args[2].startswith("_"))
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ from pycatia3dx.ecosystem import (
     param_name_for_relation,
     resolve_command_title,
     resolve_nls_message,
+    resolve_topology_search_query,
     snapshot_topology_refs,
 )
 from pycatia3dx.hub import ThreeDExperience

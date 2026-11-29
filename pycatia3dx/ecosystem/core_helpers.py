@@ -114,46 +114,54 @@ def resolve_nls_message(
     when ``win32com`` late-binding rejects an empty ``CATSafeArrayVariant`` tuple.
     Returns ``default`` if the catalog/key cannot be resolved.
     """
-    try:
-        sys_svc = app.system_service if hasattr(app, "system_service") else app.SystemService
-    except Exception:
+    svc_candidates: list[Any] = []
+    for attr in ("system_service", "SystemService"):
+        try:
+            svc = getattr(app, attr, None)
+            if svc is not None and svc not in svc_candidates:
+                svc_candidates.append(svc)
+        except Exception:
+            continue
+
+    if not svc_candidates:
         return default
 
-    if sys_svc is None:
-        return default
+    vb_code = (
+        "Function pycatiaGetNlsMsg(sysSvc, catName, msgKey, defMsg)\n"
+        "    Dim msgParams()\n"
+        "    pycatiaGetNlsMsg = sysSvc.GetMessage(catName, msgKey, msgParams, defMsg)\n"
+        "End Function"
+    )
 
-    # 1. Direct COM call (fast path)
-    try:
-        if hasattr(sys_svc, "get_message"):
-            res = sys_svc.get_message(catalog_name, message_key, (), _NLS_SENTINEL)
-        else:
-            res = sys_svc.GetMessage(catalog_name, message_key, (), _NLS_SENTINEL)
-        if isinstance(res, str):
-            text = res.strip()
-            if text and text != _NLS_SENTINEL:
-                return text
-    except Exception:
-        pass
+    for sys_svc in svc_candidates:
+        # 1. Direct COM call (fast path)
+        for meth in ("get_message", "GetMessage"):
+            fn = getattr(sys_svc, meth, None)
+            if fn is None:
+                continue
+            try:
+                res = fn(catalog_name, message_key, (), _NLS_SENTINEL)
+                if isinstance(res, str):
+                    text = res.strip()
+                    if text and text != _NLS_SENTINEL:
+                        return text
+            except Exception:
+                pass
 
-    # 2. VBScript Evaluate fallback (handles CATSafeArrayVariant DISP_E_TYPEMISMATCH)
-    try:
-        vb_code = (
-            "Function pycatiaGetNlsMsg(sysSvc, catName, msgKey, defMsg)\n"
-            "    Dim msgParams()\n"
-            "    pycatiaGetNlsMsg = sysSvc.GetMessage(catName, msgKey, msgParams, defMsg)\n"
-            "End Function"
-        )
+        # 2. VBScript Evaluate fallback (handles CATSafeArrayVariant DISP_E_TYPEMISMATCH)
         raw_sys = unwrap_com_arg(sys_svc)
-        if hasattr(sys_svc, "evaluate"):
-            res = sys_svc.evaluate(vb_code, 0, "pycatiaGetNlsMsg", [raw_sys, catalog_name, message_key, _NLS_SENTINEL])
-        else:
-            res = sys_svc.Evaluate(vb_code, 0, "pycatiaGetNlsMsg", [raw_sys, catalog_name, message_key, _NLS_SENTINEL])
-        if isinstance(res, str):
-            text = res.strip()
-            if text and text != _NLS_SENTINEL:
-                return text
-    except Exception:
-        pass
+        for meth in ("evaluate", "Evaluate"):
+            fn = getattr(sys_svc, meth, None)
+            if fn is None:
+                continue
+            try:
+                res = fn(vb_code, 0, "pycatiaGetNlsMsg", [raw_sys, catalog_name, message_key, _NLS_SENTINEL])
+                if isinstance(res, str):
+                    text = res.strip()
+                    if text and text != _NLS_SENTINEL:
+                        return text
+            except Exception:
+                pass
 
     return default
 
@@ -483,22 +491,184 @@ def add_formula(part: Part, target: Any, expr: str, name: str = ""):
     return formula
 
 
-def snapshot_topology_refs(selection: Any, target: Any, query: str = "Topology.Face,sel") -> list[Reference]:
+_TOPOLOGY_QUERY_TOKENS: dict[str, tuple[str, int, str]] = {
+    "face": ("CGMFace", 2, "Face"),
+    "edge": ("CGMEdge", 1, "Edge"),
+    "vertex": ("CGMVertex", 0, "Vertex"),
+    "arête": ("CGMEdge", 1, "Edge"),
+    "arete": ("CGMEdge", 1, "Edge"),
+    "sommet": ("CGMVertex", 0, "Vertex"),
+    "teilfläche": ("CGMFace", 2, "Face"),
+    "kante": ("CGMEdge", 1, "Edge"),
+    "scheitelpunkt": ("CGMVertex", 0, "Vertex"),
+}
+
+
+def resolve_topology_search_query(app: Any | None, query: str) -> tuple[str, int | None]:
     """
-    Snapshot B-Rep references from ``Selection.Search`` into a Python list and clear
-    the CSO immediately so subsequent ``MeasurableService`` calls cannot invalidate iteration.
+    Resolve a ``Topology.<Entity>,<scope>`` ``Selection.Search`` query into the
+    active 3DEXPERIENCE UI language via ``CATSearch.CATNls`` (e.g.
+    ``"Topology.Edge,sel"`` -> ``"Topologie.Arête,sel"`` in French,
+    ``"Topologie.Kante,sel"`` in German) and return ``(localized_query, dim)``.
     """
-    selection.clear()
-    selection.add(target)
-    selection.search(query)
-    refs = []
-    for i in range(1, selection.count + 1):
+    raw_q = str(query or "").strip()
+    if "," in raw_q:
+        head, scope = raw_q.split(",", 1)
+        suffix = "," + scope
+    else:
+        head, suffix = raw_q, ""
+
+    if "." not in head:
+        return raw_q, None
+
+    ws_token, ent_token = head.split(".", 1)
+    ent_info = _TOPOLOGY_QUERY_TOKENS.get(ent_token.strip().lower())
+    if ent_info is None:
+        return raw_q, None
+
+    nls_key, dim, default_ent = ent_info
+    if ws_token.strip().lower() not in ("topology", "topologie"):
+        return raw_q, dim
+
+    if app is None:
+        return raw_q, dim
+
+    loc_ws = resolve_nls_message(app, "CATSearch", "Topology.Workshop", default=ws_token.strip())
+    loc_ent = resolve_nls_message(app, "CATSearch", nls_key, default=default_ent)
+    return f"{loc_ws}.{loc_ent}{suffix}", dim
+
+
+def _get_sub_elements_fallback(target: Any, dim: int, *, part: Any | None = None, app: Any | None = None) -> list[Reference]:
+    """Language-independent B-Rep extraction via ``CATPartServices.GetSubElements``."""
+    raw_target = unwrap_com_arg(target)
+    part_candidates: list[Any] = []
+    if part is not None:
+        part_candidates.append(unwrap_com_arg(part))
+
+    # Walk Parent chain up to Part (e.g., Pad -> Shapes -> PartBody -> Bodies -> Part)
+    cur = raw_target
+    for _ in range(8):
+        if cur is None:
+            break
+        part_candidates.append(cur)
         try:
-            refs.append(selection.item(i).reference)
+            nxt = getattr(cur, "Parent", None)
         except Exception:
             break
-    selection.clear()
-    return refs
+        if nxt is None or nxt is cur:
+            break
+        cur = nxt
+
+    if app is not None:
+        try:
+            p_act = extract_part_from_editor(app.active_editor)
+            if p_act is not None:
+                part_candidates.append(unwrap_com_arg(p_act))
+        except Exception:
+            pass
+
+    for cand in part_candidates:
+        if cand is None or not hasattr(cand, "GetItem"):
+            continue
+        try:
+            psvc = cand.GetItem("CATPartServices")
+            if psvc is None or not hasattr(psvc, "GetSubElements"):
+                continue
+            sub_refs = psvc.GetSubElements(raw_target, int(dim), False)
+            cnt = int(getattr(sub_refs, "Count", 0) or 0)
+            if cnt > 0:
+                out: list[Reference] = []
+                for idx in range(1, cnt + 1):
+                    rf = sub_refs.Item(idx)
+                    out.append(rf if isinstance(rf, Reference) else Reference(rf))
+                return out
+        except Exception:
+            continue
+    return []
+
+
+_DIM_TO_TF_TYPE: dict[int, str] = {
+    0: "Topology.CGMVertex",
+    1: "Topology.CGMEdge",
+    2: "Topology.CGMFace",
+}
+
+
+def snapshot_topology_refs(
+    selection: Any,
+    target: Any,
+    query: str = "Topology.Face,sel",
+    *,
+    part: Any | None = None,
+) -> list[Reference]:
+    """
+    Snapshot B-Rep references for ``target`` in **any 3DEXPERIENCE UI language**
+    (English, French, German, Japanese, Chinese, Russian, etc.) and clear the CSO
+    immediately so subsequent ``MeasurableService`` calls cannot invalidate iteration.
+
+    Automatically localizes ``Topology.Face/Edge/Vertex`` via ``CATSearch.CATNls``,
+    tries CATIA trans-format syntax, and falls back to language-independent
+    ``CATPartServices.GetSubElements``.
+    """
+    app = None
+    for src in (selection, part):
+        if src is None:
+            continue
+        raw = getattr(src, "com_object", src)
+        for cand_obj in (src, raw):
+            for attr in ("application", "Application"):
+                try:
+                    a = getattr(cand_obj, attr, None)
+                    if a is not None and (hasattr(a, "SystemService") or hasattr(a, "system_service")):
+                        app = a
+                        break
+                except Exception:
+                    continue
+            if app is not None:
+                break
+        if app is not None:
+            break
+
+    loc_query, dim = resolve_topology_search_query(app, query)
+    suffix = ("," + query.split(",", 1)[1]) if "," in str(query or "") else ""
+    candidates: list[str] = [loc_query]
+    if dim in _DIM_TO_TF_TYPE:
+        tf_q = f"{_DIM_TO_TF_TYPE[dim]}{suffix}"
+        if tf_q not in candidates:
+            candidates.append(tf_q)
+    if query not in candidates:
+        candidates.append(query)
+
+    last_exc: Exception | None = None
+    for q in candidates:
+        try:
+            selection.clear()
+            selection.add(target)
+            selection.search(q)
+            refs: list[Reference] = []
+            for i in range(1, selection.count + 1):
+                try:
+                    refs.append(selection.item(i).reference)
+                except Exception:
+                    break
+            selection.clear()
+            if refs or dim is None:
+                return refs
+        except Exception as exc:
+            last_exc = exc
+            try:
+                selection.clear()
+            except Exception:
+                pass
+
+    if dim is not None:
+        sub_refs = _get_sub_elements_fallback(target, dim, part=part, app=app)
+        if sub_refs:
+            return sub_refs
+
+    if last_exc is not None:
+        raise last_exc
+    return []
 
 
 def _is_sketch_point_2d(geom: Any) -> bool:

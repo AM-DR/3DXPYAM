@@ -77,30 +77,6 @@ def _sketch_horizontal_vertical_axes(sk):
     return ax.horizontal_reference, ax.vertical_reference, ax.origin
 
 
-def _detect_zx_axis_order(sk) -> tuple[bool, bool]:
-    """
-    Detect how CATIA maps 3D (X, Z) onto the 2D (H, V) axes of PlaneZX.
-
-    In standard CATIA 3DEXPERIENCE right-handed Sketcher coordinates:
-        PlaneZX has H = +Z, V = +X (so H x V = +Y).
-    We read ``GetAbsoluteAxisData`` when available to stay 100% geometry-safe.
-    """
-    try:
-        raw = sk.com_object
-        # GetAbsoluteAxisData fills [Ox, Oy, Oz, Hx, Hy, Hz, Vx, Vy, Vz]
-        data = raw.GetAbsoluteAxisData()
-        if data and len(data) >= 9:
-            hx, hy, hz = float(data[3]), float(data[4]), float(data[5])
-            vx, vy, vz = float(data[6]), float(data[7]), float(data[8])
-            # h_is_z: True when H aligns with Z axis; signs handle +/- flips
-            h_is_z = abs(hz) > abs(hx)
-            return h_is_z, (hz >= 0.0 if h_is_z else hx >= 0.0)
-    except Exception:
-        pass
-    # Standard CATIA PlaneZX default: H = +Z, V = +X
-    return True, True
-
-
 def _add_distance_cst(csts, ref_a, ref_b, value: float, ctype=CatConstraintType.catCstTypeDistance):
     cst = csts.add_bi_elt_cst(ctype, ref_a, ref_b)
     cst.mode = CatConstraintMode.catCstModeDrivingDimension
@@ -134,12 +110,14 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
     # =========================================================================
     sk_base = body.sketches.add(ref_xy)
     sk_base.name = "Sketch_Base_Profile"
+    sk_base.set_absolute_axis_data((0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0))
     f2d = sk_base.open_edition()
 
     r = BOSS_RADIUS
     x_chamf = BASE_LEN - CHAMFER_X        # 51.0 mm
     y_tip = BOSS_RADIUS - CHAMFER_Y       #  6.0 mm (front flat = 12.0 mm)
 
+    p_ctr_base = f2d.create_point(0.0, 0.0)
     p_top_tan = f2d.create_point(0.0, r)
     p_bot_tan = f2d.create_point(0.0, -r)
     p_bot_ch = f2d.create_point(x_chamf, -r)
@@ -149,6 +127,7 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
 
     # Back semicircular arc centered at (0, 0), sweeping from +90° (0, +15) to +270° (0, -15) through (-15, 0)
     arc_base = f2d.create_circle(0.0, 0.0, r, math.pi / 2.0, 1.5 * math.pi)
+    arc_base.center_point = p_ctr_base
     arc_base.start_point = p_top_tan
     arc_base.end_point = p_bot_tan
 
@@ -170,7 +149,7 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
     # Iso-constrain base sketch (100% green)
     h_ax, v_ax, origin = _sketch_horizontal_vertical_axes(sk_base)
     csts = sk_base.constraints
-    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(arc_base.center_point), ref(origin))
+    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(p_ctr_base), ref(origin))
     _add_radius_cst(csts, ref(arc_base), r)
     csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(p_top_tan), ref(v_ax))
     csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(p_bot_tan), ref(v_ax))
@@ -194,14 +173,17 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
     # =========================================================================
     sk_boss = body.sketches.add(ref_xy)
     sk_boss.name = "Sketch_Boss_Tower"
+    sk_boss.set_absolute_axis_data((0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0))
     f2d = sk_boss.open_edition()
 
+    p_ctr_boss = f2d.create_point(0.0, 0.0)
     b_top_tan = f2d.create_point(0.0, r)
     b_bot_tan = f2d.create_point(0.0, -r)
     b_bot_fr = f2d.create_point(BOSS_FLAT_LEN, -r)
     b_top_fr = f2d.create_point(BOSS_FLAT_LEN, r)
 
     arc_boss = f2d.create_circle(0.0, 0.0, r, math.pi / 2.0, 1.5 * math.pi)
+    arc_boss.center_point = p_ctr_boss
     arc_boss.start_point = b_top_tan
     arc_boss.end_point = b_bot_tan
 
@@ -216,7 +198,7 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
 
     h_ax, v_ax, origin = _sketch_horizontal_vertical_axes(sk_boss)
     csts = sk_boss.constraints
-    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(arc_boss.center_point), ref(origin))
+    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(p_ctr_boss), ref(origin))
     _add_radius_cst(csts, ref(arc_boss), r)
     csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(b_top_tan), ref(v_ax))
     csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(b_bot_tan), ref(v_ax))
@@ -232,20 +214,16 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
 
     # =========================================================================
     # 3. CENTRAL TRIANGULAR STIFFENER RIB (ZX Plane, Y = 0, symmetric ±3.5 mm)
-    #    Right triangle connecting (X=18, Z=9), (X=60, Z=9), and (X=18, Z=30)
+    #    Explicit H = +X, V = +Z axes: right triangle (18,9) -> (60,9) -> (18,30)
     # =========================================================================
     sk_rib = body.sketches.add(ref_zx)
     sk_rib.name = "Sketch_Central_Rib"
-    h_is_z, _ = _detect_zx_axis_order(sk_rib)
-
-    def _xz_to_2d(x_val: float, z_val: float) -> tuple[float, float]:
-        # Standard CATIA PlaneZX maps (H, V) = (Z, X)
-        return (z_val, x_val) if h_is_z else (x_val, z_val)
+    sk_rib.set_absolute_axis_data((0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0))
 
     f2d = sk_rib.open_edition()
-    c1 = _xz_to_2d(BOSS_FLAT_LEN, BASE_THICKNESS)  # (X=18, Z=9)
-    c2 = _xz_to_2d(BASE_LEN, BASE_THICKNESS)       # (X=60, Z=9)
-    c3 = _xz_to_2d(BOSS_FLAT_LEN, BOSS_HEIGHT)     # (X=18, Z=30)
+    c1 = (BOSS_FLAT_LEN, BASE_THICKNESS)  # (X=18, Z=9)
+    c2 = (BASE_LEN, BASE_THICKNESS)       # (X=60, Z=9)
+    c3 = (BOSS_FLAT_LEN, BOSS_HEIGHT)     # (X=18, Z=30)
 
     rp1 = f2d.create_point(*c1)
     rp2 = f2d.create_point(*c2)
@@ -262,21 +240,12 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
 
     h_ax, v_ax, _ = _sketch_horizontal_vertical_axes(sk_rib)
     csts = sk_rib.constraints
-    if h_is_z:
-        # H = Z, V = X -> rl_base has constant Z (vertical in sketch), rl_back has constant X (horizontal in sketch)
-        csts.add_mono_elt_cst(CatConstraintType.catCstTypeVerticality, ref(rl_base))
-        csts.add_mono_elt_cst(CatConstraintType.catCstTypeHorizontality, ref(rl_back))
-        _add_distance_cst(csts, ref(v_ax), ref(rl_base), BASE_THICKNESS)
-        _add_distance_cst(csts, ref(h_ax), ref(rl_back), BOSS_FLAT_LEN)
-        _add_distance_cst(csts, ref(h_ax), ref(rp2), BASE_LEN)
-        _add_distance_cst(csts, ref(v_ax), ref(rp3), BOSS_HEIGHT)
-    else:
-        csts.add_mono_elt_cst(CatConstraintType.catCstTypeHorizontality, ref(rl_base))
-        csts.add_mono_elt_cst(CatConstraintType.catCstTypeVerticality, ref(rl_back))
-        _add_distance_cst(csts, ref(h_ax), ref(rl_base), BASE_THICKNESS)
-        _add_distance_cst(csts, ref(v_ax), ref(rl_back), BOSS_FLAT_LEN)
-        _add_distance_cst(csts, ref(v_ax), ref(rp2), BASE_LEN)
-        _add_distance_cst(csts, ref(h_ax), ref(rp3), BOSS_HEIGHT)
+    csts.add_mono_elt_cst(CatConstraintType.catCstTypeHorizontality, ref(rl_base))
+    csts.add_mono_elt_cst(CatConstraintType.catCstTypeVerticality, ref(rl_back))
+    _add_distance_cst(csts, ref(h_ax), ref(rl_base), BASE_THICKNESS)
+    _add_distance_cst(csts, ref(v_ax), ref(rl_back), BOSS_FLAT_LEN)
+    _add_distance_cst(csts, ref(v_ax), ref(rp2), BASE_LEN)
+    _add_distance_cst(csts, ref(h_ax), ref(rp3), BOSS_HEIGHT)
     sk_rib.close_edition()
 
     pad_rib = sf.add_new_pad(sk_rib, RIB_THICKNESS / 2.0)
@@ -289,12 +258,15 @@ def build_ribbed_bracket(name: str = "Ribbed_Bracket_3DXPYAM"):
     # =========================================================================
     sk_hole = body.sketches.add(ref_xy)
     sk_hole.name = "Sketch_Boss_Hole"
+    sk_hole.set_absolute_axis_data((0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0))
     f2d = sk_hole.open_edition()
 
+    p_ctr_hole = f2d.create_point(0.0, 0.0)
     circ_hole = f2d.create_closed_circle(0.0, 0.0, HOLE_RADIUS)
+    circ_hole.center_point = p_ctr_hole
     _, _, origin = _sketch_horizontal_vertical_axes(sk_hole)
     csts = sk_hole.constraints
-    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(circ_hole.center_point), ref(origin))
+    csts.add_bi_elt_cst(CatConstraintType.catCstTypeOn, ref(p_ctr_hole), ref(origin))
     _add_radius_cst(csts, ref(circ_hole), HOLE_RADIUS)
     sk_hole.close_edition()
 
