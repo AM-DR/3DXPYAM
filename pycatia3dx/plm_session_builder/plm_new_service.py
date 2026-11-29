@@ -70,10 +70,25 @@ class PLMNewService(Service):
         :param str i_user_type: Examples: "3DShape", "Drawing". Also, "3DPart"  and "VPMReference" license permitting.
         :return: Editor
         """
-        res = self.com_object.PLMCreate(i_user_type)
-        if res is None:
-            return self.application.active_editor
-        return Editor(res)
+        try:
+            res = self.com_object.PLMCreate(i_user_type)
+            if res is None:
+                return self.application.active_editor
+            return Editor(res)
+        except Exception:
+            vb_code = (
+                "Function pycatiaPlmCreate(newSvc, plmType)\n"
+                "    Dim oEdt\n"
+                "    newSvc.PLMCreate plmType, oEdt\n"
+                "    Set pycatiaPlmCreate = oEdt\n"
+                "End Function"
+            )
+            edt = self.application.system_service.evaluate(
+                vb_code, 0, "pycatiaPlmCreate", [self.com_object, i_user_type]
+            )
+            if edt is None:
+                return self.application.active_editor
+            return Editor(edt)
 
     def set_attribute_value(self, i_attribute_id: str, i_attribute_value: CATVariant) -> None:
         """

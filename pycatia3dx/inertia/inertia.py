@@ -83,13 +83,21 @@ class Inertia(AnyObject):
 
         :return: tuple[float, float, float]
         """
+        try:
+            direct = self.com_object.GetCOGPosition()
+            if isinstance(direct, (tuple, list)) and len(direct) >= 3:
+                return (float(direct[0]), float(direct[1]), float(direct[2]))
+        except Exception:
+            pass
+
         vba_function_name = 'get_cog_position'
         vba_code = """
         Public Function get_cog_position(inertia)
-            Dim oCoordinates (2)
-            Dim theXCOG As Double
-            Dim theYCOG As Double
-            Dim theZCOG As Double
+            Dim oCoordinates(2)
+            Dim theXCOG, theYCOG, theZCOG
+            theXCOG = 0.0
+            theYCOG = 0.0
+            theZCOG = 0.0
             inertia.GetCOGPosition theXCOG, theYCOG, theZCOG
             oCoordinates(0) = theXCOG
             oCoordinates(1) = theYCOG
@@ -99,7 +107,7 @@ class Inertia(AnyObject):
         """
         system_service = self.application.system_service
         result = system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
-        return cast(tuple[int, int, int], cast(object, result))
+        return cast(tuple[float, float, float], cast(object, result))
 
     def get_inertia_matrix(self) -> tuple[float, ...]:
         """

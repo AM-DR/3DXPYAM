@@ -539,7 +539,7 @@ class DrawingDimension(AnyObject):
         vba_function_name = 'get_boundary_box'
         vba_code = """
         Public Function get_boundary_box(drawing_dimension)
-            Dim oValues (2)
+            Dim oValues(7)
             drawing_dimension.GetBoundaryBox oValues
             get_boundary_box = oValues
         End Function

@@ -155,8 +155,9 @@ class Plane(HybridShape):
 
         vba_function_name = 'wrapper_get_position'
         vba_code = f"""
-                Public Function {vba_function_name}(oPlane As Plane)
-                    Dim aReturn(2) As Variant
+                Public Function {vba_function_name}(oPlane)
+                    Dim aReturn(2)
+                    Dim x_pos, y_pos, z_pos
                     x_pos = 0.0
                     y_pos = 0.0
                     z_pos = 0.0
