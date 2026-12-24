@@ -105,7 +105,11 @@ print(f"Volume = {vol_mm3:,.2f} mm³ | Area = {area_mm2:,.2f} mm² | COG = {cog}
 ```
 
 See runnable full-part examples in `examples/`:
-- [`examples/example__ribbed_bracket_full_part.py`](examples/example__ribbed_bracket_full_part.py) — Complete multi-feature **Parametric Ribbed Bracket** (Ø30 boss, R7.5 coaxial through-hole, chamfered base plate, symmetric 7 mm central stiffener rib, 100% green sketches & analytical volume verification)
+- [`examples/example__ribbed_bracket_full_part.py`](examples/example__ribbed_bracket_full_part.py) — Complete multi-feature **Parametric Ribbed Bracket** (Ø30 boss, R7.5 coaxial through-hole, chamfered base shelf, symmetric 7 mm central stiffener rib, 100% green sketches & analytical volume verification)
+- [`examples/example__revolved_pulley_shaft_groove.py`](examples/example__revolved_pulley_shaft_groove.py) — **Revolved Pulley** (`Shaft`, `Groove`, `Sketch.center_line`, and Knowledgeware formula)
+- [`examples/example__bolted_flange_circular_pattern.py`](examples/example__bolted_flange_circular_pattern.py) — **Bolted Flange** (`Pad`, offset plane, `Pocket`, and complete-crown `CircPattern`)
+- [`examples/example__shelled_enclosure_rect_pattern.py`](examples/example__shelled_enclosure_rect_pattern.py) — **Shelled Enclosure** with rectangular pattern
+- [`examples/example__knowledgeware_parametric_l_bracket.py`](examples/example__knowledgeware_parametric_l_bracket.py) — **Knowledgeware Parametric L-Bracket** driven by formulas
 - [`examples/example__parametric_block_r2027x.py`](examples/example__parametric_block_r2027x.py) — Prismatic block with chamfers, through-hole, Knowledgeware formulas & metrology
 - [`examples/example__drafting__003_auto_pdf.py`](examples/example__drafting__003_auto_pdf.py) — Automated 3D-linked ISO A4 multi-view technical drawing & PDF export
 

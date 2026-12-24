@@ -377,13 +377,307 @@ class TestCorePackage(unittest.TestCase):
             node for node in ast.walk(tree)
             if isinstance(node, ast.Attribute) and node.attr == "center_point"
         ]
-        self.assertGreaterEqual(len(cp_nodes), 3, "Expected explicit center_point assignments for all arcs/circles")
+        self.assertGreaterEqual(len(cp_nodes), 2, "Expected explicit center_point assignments for boss arc and hole")
         for node in cp_nodes:
             self.assertIsInstance(
                 node.ctx,
                 ast.Store,
                 f"Never read Circle2D.center_point before assignment (line {node.lineno})",
             )
+
+        # Ensure set_absolute_axis_data is never called
+        axis_set_calls = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute) and node.attr == "set_absolute_axis_data"
+        ]
+        self.assertEqual(axis_set_calls, [], "Example must never call set_absolute_axis_data")
+
+        # Ensure center points mark .construction = True
+        constr_stores = [
+            node.value.id for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute)
+            and node.attr == "construction"
+            and isinstance(node.ctx, ast.Store)
+            and isinstance(node.value, ast.Name)
+        ]
+        self.assertIn("p_ctr_boss", constr_stores)
+        self.assertIn("p_ctr_hole", constr_stores)
+
+    def test_ribbed_bracket_mocked_build_both_plane_zx_orientations(self):
+        import importlib.util
+        from unittest.mock import patch
+        from pycatia3dx import CatConstraintType
+
+        ex_path = Path(__file__).resolve().parents[2] / "examples" / "example__ribbed_bracket_full_part.py"
+        spec = importlib.util.spec_from_file_location("example_ribbed_bracket_build", ex_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        # Verify analytical projection math directly
+        self.assertEqual(mod._project_3d_to_uv((0, 0, 0, 0, 0, 1, 1, 0, 0), 18, 0, 9), (9, 18))
+        self.assertEqual(mod._project_3d_to_uv((0, 0, 0, 0, 0, 1, 1, 0, 0), 60, 0, 9), (9, 60))
+        self.assertEqual(mod._project_3d_to_uv((0, 0, 0, 0, 0, 1, 1, 0, 0), 18, 0, 30), (30, 18))
+
+        for label, zx_axis, expected_rib_pts, exp_base_cst, exp_back_cst in (
+            (
+                "H=+Z,V=+X",
+                (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0),
+                [(9.0, 18.0), (9.0, 60.0), (30.0, 18.0)],
+                CatConstraintType.catCstTypeVerticality,
+                CatConstraintType.catCstTypeHorizontality,
+            ),
+            (
+                "H=+X,V=+Z",
+                (0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0),
+                [(18.0, 9.0), (60.0, 9.0), (18.0, 30.0)],
+                CatConstraintType.catCstTypeHorizontality,
+                CatConstraintType.catCstTypeVerticality,
+            ),
+        ):
+            sketches = []
+            created_points_by_sk = {}
+            mono_csts_by_sk = {}
+            close_count = [0]
+
+            def _make_sketch(plane_ref):
+                sk = MagicMock()
+                sk.name = ""
+                sk.get_absolute_axis_data.return_value = (
+                    zx_axis if plane_ref.com_object is zx_com else (0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+                )
+                f2d = MagicMock()
+                pts = []
+                lines = []
+
+                def _create_point(u, v):
+                    p = MagicMock(construction=False, coords=(u, v))
+                    pts.append(p)
+                    return p
+
+                def _create_line(x1, y1, x2, y2):
+                    ln = MagicMock(endpoints=((x1, y1), (x2, y2)))
+                    lines.append(ln)
+                    return ln
+
+                f2d.create_point.side_effect = _create_point
+                f2d.create_line.side_effect = _create_line
+                f2d.create_circle.return_value = MagicMock()
+                f2d.create_closed_circle.return_value = MagicMock()
+
+                sk.open_edition.return_value = f2d
+                sk.close_edition.side_effect = lambda: close_count.__setitem__(0, close_count[0] + 1)
+
+                csts_list = []
+
+                def _add_mono(ctype, el_ref):
+                    csts_list.append((ctype, el_ref))
+                    return MagicMock()
+
+                sk.constraints.add_mono_elt_cst.side_effect = _add_mono
+                sk.constraints.add_bi_elt_cst.return_value = MagicMock()
+
+                sketches.append(sk)
+                created_points_by_sk[id(sk)] = pts
+                mono_csts_by_sk[id(sk)] = csts_list
+                return sk
+
+            xy_com, zx_com = object(), object()
+            part = MagicMock(name="Part")
+            part.name = "RibbedBracket"
+            part.origin_elements.plane_xy.com_object = xy_com
+            part.origin_elements.plane_zx.com_object = zx_com
+            part.main_body.sketches.add.side_effect = _make_sketch
+            part.create_reference_from_object.side_effect = lambda obj: obj
+
+            editor = MagicMock(name="Editor")
+            dx_inst = MagicMock()
+            dx_inst.open_part_in_physical_product.return_value = (editor, part)
+
+            with patch.object(mod, "ThreeDExperience", return_value=dx_inst), patch.object(
+                mod, "measure_body", return_value=(mod.analytical_volume_mm3(), 1000.0, (1.0, 2.0, 3.0))
+            ):
+                ed_out, part_out = mod.build_ribbed_bracket()
+
+            self.assertIs(ed_out, editor)
+            self.assertIs(part_out, part)
+            self.assertEqual(len(sketches), 4, f"{label}: expected 4 sketches")
+            self.assertEqual(close_count[0], 4, f"{label}: every open_edition must call close_edition")
+
+            by_name = {sk.name: sk for sk in sketches}
+            self.assertIn("Sketch_Boss_Tower", by_name)
+            self.assertIn("Sketch_Base_Shelf", by_name)
+            self.assertIn("Sketch_Central_Rib", by_name)
+            self.assertIn("Sketch_Boss_Hole", by_name)
+
+            # Boss and hole center points marked construction = True
+            boss_pts = created_points_by_sk[id(by_name["Sketch_Boss_Tower"])]
+            hole_pts = created_points_by_sk[id(by_name["Sketch_Boss_Hole"])]
+            self.assertTrue(boss_pts[0].construction, f"{label}: boss center must be construction")
+            self.assertTrue(hole_pts[0].construction, f"{label}: hole center must be construction")
+
+            # Rib vertex projections & constraint types
+            rib_sk = by_name["Sketch_Central_Rib"]
+            rib_pts = created_points_by_sk[id(rib_sk)]
+            self.assertEqual([p.coords for p in rib_pts[:3]], expected_rib_pts, f"{label}: rib projection mismatch")
+            rib_mono = mono_csts_by_sk[id(rib_sk)]
+            self.assertEqual(rib_mono[0][0], exp_base_cst, f"{label}: rl_base constraint mismatch")
+            self.assertEqual(rib_mono[1][0], exp_back_cst, f"{label}: rl_back constraint mismatch")
+
+    def test_new_examples_ast_safety_volume_and_mocked_builds(self):
+        import ast
+        import importlib.util
+        import math
+        from unittest.mock import patch
+        from pycatia3dx import CatCircularPatternParameters
+
+        repo_root = Path(__file__).resolve().parents[2]
+        specs = [
+            (
+                "examples/example__revolved_pulley_shaft_groove.py",
+                "build_revolved_pulley",
+                math.pi * (40.0**2 - 10.0**2) * 12.0 + math.pi * (22.0**2 - 10.0**2) * 28.0 - math.pi * (40.0**2 - 34.0**2) * 6.0,
+            ),
+            (
+                "examples/example__bolted_flange_circular_pattern.py",
+                "build_bolted_flange",
+                math.pi * (60.0**2 - 18.0**2) * 14.0 + math.pi * (32.0**2 - 18.0**2) * 24.0 - 6 * (math.pi * 5.0**2 * 14.0),
+            ),
+            (
+                "examples/example__shelled_enclosure_rect_pattern.py",
+                "build_shelled_enclosure",
+                100.0 * 70.0 * 35.0 - 94.0 * 64.0 * 32.0 - 12 * math.pi * (3.0**2) * 3.0,
+            ),
+            (
+                "examples/example__knowledgeware_parametric_l_bracket.py",
+                "build_parametric_l_bracket",
+                (80.0 * 8.0 + 42.0 * 8.0) * 40.0 - 2 * (math.pi * (5.0**2) * 8.0),
+            ),
+        ]
+
+        for rel_path, build_fn_name, expected_vol in specs:
+            ex_path = repo_root / rel_path
+            self.assertTrue(ex_path.is_file(), f"Missing example: {rel_path}")
+            src = ex_path.read_text(encoding="utf-8")
+
+            # AST safety checks
+            self.assertNotIn("../pycatia3dx", src, f"{rel_path} must not insert ../pycatia3dx")
+            self.assertNotIn("..\\pycatia3dx", src, f"{rel_path} must not insert ..\\pycatia3dx")
+            tree = ast.parse(src, filename=str(ex_path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Attribute) and node.attr == "center_point":
+                    self.assertIsInstance(node.ctx, ast.Store, f"{rel_path}:{node.lineno} reads .center_point")
+                if isinstance(node, ast.Attribute) and node.attr == "set_absolute_axis_data":
+                    self.fail(f"{rel_path}:{node.lineno} must not call set_absolute_axis_data")
+
+            # Every open_edition() must be paired with a try/finally calling close_edition()
+            open_count = sum(
+                1 for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == "open_edition"
+            )
+            try_finally_closes = 0
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Try) and n.finalbody:
+                    if any(
+                        isinstance(sub, ast.Attribute) and sub.attr == "close_edition"
+                        for stmt in n.finalbody
+                        for sub in ast.walk(stmt)
+                    ):
+                        try_finally_closes += 1
+            self.assertGreater(open_count, 0, f"{rel_path} expected at least one open_edition()")
+            self.assertEqual(
+                open_count,
+                try_finally_closes,
+                f"{rel_path}: {open_count} open_edition() calls vs {try_finally_closes} try/finally close_edition()",
+            )
+
+            # Offline import + exact analytical volume
+            mod_name = f"test_mod_{ex_path.stem}"
+            spec = importlib.util.spec_from_file_location(mod_name, ex_path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            vol = mod.analytical_volume_mm3()
+            self.assertAlmostEqual(vol, expected_vol, places=3, msg=f"{rel_path} analytical volume mismatch")
+
+            # Mocked build_*() execution test
+            sk_close_count = [0]
+            sk_open_count = [0]
+            created_sketches = []
+
+            def _make_sk(_plane_ref):
+                sk = MagicMock()
+                sk.name = ""
+                sk.get_absolute_axis_data.return_value = (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0)
+                f2d = MagicMock()
+                f2d.create_point.side_effect = lambda u, v: MagicMock(construction=False, coords=(u, v))
+                f2d.create_line.return_value = MagicMock(construction=False)
+                f2d.create_closed_circle.return_value = MagicMock()
+
+                def _open():
+                    sk_open_count[0] += 1
+                    return f2d
+
+                def _close():
+                    sk_close_count[0] += 1
+
+                sk.open_edition.side_effect = _open
+                sk.close_edition.side_effect = _close
+                created_sketches.append(sk)
+                return sk
+
+            part = MagicMock()
+            part.name = ex_path.stem
+            part.main_body.sketches.add.side_effect = _make_sk
+            part.create_reference_from_object.side_effect = lambda obj: obj
+
+            editor = MagicMock()
+            dx_inst = MagicMock()
+            dx_inst.open_part_in_physical_product.return_value = (editor, part)
+
+            patch_kwargs = {}
+            patches = [
+                patch.object(mod, "ThreeDExperience", return_value=dx_inst),
+                patch.object(mod, "measure_body", return_value=(expected_vol, 2500.0, (0.0, 0.0, 10.0))),
+            ]
+            if hasattr(mod, "add_formula"):
+                patches.append(patch.object(mod, "add_formula", return_value=MagicMock()))
+            if hasattr(mod, "param_name_for_relation"):
+                patches.append(patch.object(mod, "param_name_for_relation", return_value="`Param`"))
+            if hasattr(mod, "snapshot_topology_refs"):
+                top_face = MagicMock(name="TopFaceRef")
+                patches.append(patch.object(mod, "snapshot_topology_refs", return_value=[top_face]))
+                ms_mock = MagicMock()
+                ms_mock.get_c_of_g.return_value = (0.0, 0.0, 35.0)
+                editor.get_service.return_value.get_measurable.return_value = ms_mock
+
+            with patches[0], patches[1]:
+                extra_ctxs = patches[2:]
+                for ctx in extra_ctxs:
+                    ctx.__enter__()
+                try:
+                    ed_res, part_res = getattr(mod, build_fn_name)()
+                finally:
+                    for ctx in reversed(extra_ctxs):
+                        ctx.__exit__(None, None, None)
+
+            self.assertIs(ed_res, editor)
+            self.assertIs(part_res, part)
+            self.assertEqual(sk_open_count[0], sk_close_count[0], f"{rel_path}: unclosed sketch edition")
+            self.assertEqual(sk_open_count[0], open_count, f"{rel_path}: unexpected sketch count")
+
+            if build_fn_name == "build_bolted_flange":
+                pat_mock = part.shape_factory.add_new_circ_pattern.return_value
+                self.assertEqual(
+                    pat_mock.circular_pattern_parameters,
+                    CatCircularPatternParameters.catCompleteCrown,
+                )
+            elif build_fn_name == "build_shelled_enclosure":
+                part.shape_factory.add_new_shell.assert_called_once()
+                part.shape_factory.add_new_rect_pattern.assert_called_once()
+            elif build_fn_name == "build_parametric_l_bracket":
+                self.assertFalse(part.shape_factory.add_new_pad.return_value.is_symmetric)
+                part.shape_factory.add_new_mirror.assert_called_once()
+            elif build_fn_name == "build_revolved_pulley":
+                part.shape_factory.add_new_shaft.assert_called_once()
+                part.shape_factory.add_new_groove.assert_called_once()
 
     def test_topology_search_localization_and_part_services_fallback(self):
         from pycatia3dx import resolve_topology_search_query, snapshot_topology_refs
