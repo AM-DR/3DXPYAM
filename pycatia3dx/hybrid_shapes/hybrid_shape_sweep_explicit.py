@@ -80,7 +80,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.AngleLaw = value
+        self.com_object.AngleLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def angle_law_inversion(self) -> int:
@@ -238,7 +238,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstGuideCrv = value
+        self.com_object.FirstGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def guide_deviation(self) -> Length:
@@ -420,7 +420,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.PositionedProfile = value
+        self.com_object.PositionedProfile = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def profile(self) -> Reference:
@@ -456,7 +456,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Profile = value
+        self.com_object.Profile = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def profile_x_axis_computation_mode(self) -> int:
@@ -530,7 +530,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.PullingDirection = value
+        self.com_object.PullingDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def reference(self) -> Reference:
@@ -561,7 +561,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Reference = value
+        self.com_object.Reference = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_guide_crv(self) -> Reference:
@@ -597,7 +597,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondGuideCrv = value
+        self.com_object.SecondGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def smooth_activity(self) -> bool:
@@ -693,7 +693,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def sub_type(self) -> int:

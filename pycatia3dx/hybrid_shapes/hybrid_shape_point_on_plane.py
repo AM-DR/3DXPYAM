@@ -72,7 +72,7 @@ class HybridShapePointOnPlane(Point):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.FirstDirection = value
+        self.com_object.FirstDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def plane(self) -> Reference:
@@ -104,7 +104,7 @@ class HybridShapePointOnPlane(Point):
         :param Reference value:
         """
 
-        self.com_object.Plane = value
+        self.com_object.Plane = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def point(self) -> Reference:
@@ -138,7 +138,7 @@ class HybridShapePointOnPlane(Point):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def projection_surface(self) -> Reference:
@@ -169,7 +169,7 @@ class HybridShapePointOnPlane(Point):
         :param Reference value:
         """
 
-        self.com_object.ProjectionSurface = value
+        self.com_object.ProjectionSurface = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def x_offset(self) -> Length:

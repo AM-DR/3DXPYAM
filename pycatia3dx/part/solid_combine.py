@@ -64,7 +64,7 @@ class SolidCombine(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.FirstComponentDirection = value
+        self.com_object.FirstComponentDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_component_profile(self) -> Reference:
@@ -95,7 +95,7 @@ class SolidCombine(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.FirstComponentProfile = value
+        self.com_object.FirstComponentProfile = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_component_direction(self) -> Reference:
@@ -126,7 +126,7 @@ class SolidCombine(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.SecondComponentDirection = value
+        self.com_object.SecondComponentDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_component_profile(self) -> Reference:
@@ -157,7 +157,7 @@ class SolidCombine(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.SecondComponentProfile = value
+        self.com_object.SecondComponentProfile = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'SolidCombine(name="{self.name}")'

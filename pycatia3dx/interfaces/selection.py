@@ -990,7 +990,7 @@ class Selection(AnyObject):
         """
         # todo: not tested yet but for pycatia this required a VBA script to work.
         return self.com_object.IndicateOrSelectElement3D(
-            i_planar_geometric_object.com_object,
+            i_planar_geometric_object.com_object if hasattr(i_planar_geometric_object, "com_object") else i_planar_geometric_object,
             i_message,
             i_filter_type,
             i_may_skip_interactive_selection,

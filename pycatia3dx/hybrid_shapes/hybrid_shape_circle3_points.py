@@ -75,7 +75,7 @@ class HybridShapeCircle3Points(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Element1 = value
+        self.com_object.Element1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def element2(self) -> Reference:
@@ -104,7 +104,7 @@ class HybridShapeCircle3Points(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Element2 = value
+        self.com_object.Element2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def element3(self) -> Reference:
@@ -136,7 +136,7 @@ class HybridShapeCircle3Points(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Element3 = value
+        self.com_object.Element3 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -166,7 +166,7 @@ class HybridShapeCircle3Points(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def remove_support(self) -> None:
         """

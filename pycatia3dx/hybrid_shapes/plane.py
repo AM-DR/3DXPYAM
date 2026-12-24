@@ -67,7 +67,7 @@ class Plane(HybridShape):
         vba_function_name = 'get_first_axis'
         vba_code = """
         Public Function get_first_axis(plane)
-            Dim oFirstAxis (2)
+            Dim oFirstAxis(2)
             plane.GetFirstAxis oFirstAxis
             get_first_axis = oFirstAxis
         End Function
@@ -109,7 +109,7 @@ class Plane(HybridShape):
         vba_function_name = 'get_origin'
         vba_code = """
         Public Function get_origin(plane)
-            Dim oOrigin (2)
+            Dim oOrigin(2)
             plane.GetOrigin oOrigin
             get_origin = oOrigin
         End Function
@@ -210,7 +210,7 @@ class Plane(HybridShape):
         vba_function_name = 'get_second_axis'
         vba_code = """
         Public Function get_second_axis(plane)
-            Dim oSecondAxis (2)
+            Dim oSecondAxis(2)
             plane.GetSecondAxis oSecondAxis
             get_second_axis = oSecondAxis
         End Function

@@ -111,7 +111,7 @@ class HybridShapeSymmetry(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToSymmetry = value
+        self.com_object.ElemToSymmetry = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def reference(self) -> Reference:
@@ -143,7 +143,7 @@ class HybridShapeSymmetry(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Reference = value
+        self.com_object.Reference = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def volume_result(self) -> bool:

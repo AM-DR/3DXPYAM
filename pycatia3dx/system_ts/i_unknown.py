@@ -27,4 +27,5 @@ class IUnknown():
         self.i_unknown = com_object
 
     def __repr__(self):
-        return f'IUnknown(name="{self.name}")'
+        name = getattr(self, "name", None)
+        return f'IUnknown(name="{name}")' if name is not None else 'IUnknown()'

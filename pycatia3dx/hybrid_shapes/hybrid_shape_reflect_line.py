@@ -76,7 +76,7 @@ class HybridShapeReflectLine(HybridShape):
         :param Angle value:
         """
 
-        self.com_object.Angle = value
+        self.com_object.Angle = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction(self) -> HybridShapeDirection:
@@ -106,7 +106,7 @@ class HybridShapeReflectLine(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation_direction(self) -> int:
@@ -193,7 +193,7 @@ class HybridShapeReflectLine(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Origin = value
+        self.com_object.Origin = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def source_type(self) -> int:
@@ -252,7 +252,7 @@ class HybridShapeReflectLine(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def type_solution(self) -> int:

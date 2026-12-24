@@ -73,7 +73,7 @@ class HybridShapeIntegratedLaw(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.AdvancedLaw = value
+        self.com_object.AdvancedLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_param(self) -> Length:
@@ -222,7 +222,7 @@ class HybridShapeIntegratedLaw(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def start_param(self) -> Length:

@@ -95,7 +95,7 @@ class MeasurableInContext(AnyObject):
         vba_function_name = 'get_axis_system_from_measurable'
         vba_code = """
         Public Function get_axis_system_from_measurable(measurable_in_context)
-            Dim oAxisPositioning (11)
+            Dim oAxisPositioning(11)
             measurable_in_context.GetAxisSystemFromMeasurable oAxisPositioning
             get_axis_system_from_measurable = oAxisPositioning
         End Function

@@ -70,7 +70,7 @@ class HybridShapePlane1Curve(Plane):
         :param Reference value:
         """
 
-        self.com_object.Curve = value
+        self.com_object.Curve = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlane1Curve(name="{self.name}")'

@@ -77,7 +77,7 @@ class HybridShapeCircleCtrPt(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def crossing_point(self) -> Reference:
@@ -107,7 +107,7 @@ class HybridShapeCircleCtrPt(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.CrossingPoint = value
+        self.com_object.CrossingPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -137,7 +137,7 @@ class HybridShapeCircleCtrPt(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def is_geodesic(self) -> bool:
         """

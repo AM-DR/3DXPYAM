@@ -81,7 +81,7 @@ class HybridShapeCircleCenterAxis(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def diameter(self) -> Length:
@@ -167,7 +167,7 @@ class HybridShapeCircleCenterAxis(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def projection_mode(self) -> bool:

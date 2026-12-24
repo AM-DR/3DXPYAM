@@ -176,7 +176,7 @@ class HybridShapeCurveSmooth(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.CurveToSmooth = value
+        self.com_object.CurveToSmooth = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_extremity_continuity(self) -> int:
@@ -333,7 +333,7 @@ class HybridShapeCurveSmooth(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def tangency_threshold(self) -> Angle:

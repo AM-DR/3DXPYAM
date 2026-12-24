@@ -107,7 +107,7 @@ class HybridShapeExtrapol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Boundary = value
+        self.com_object.Boundary = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def constant_length_mode(self) -> bool:
@@ -182,7 +182,7 @@ class HybridShapeExtrapol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToExtrapol = value
+        self.com_object.ElemToExtrapol = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem_until(self) -> Reference:
@@ -209,7 +209,7 @@ class HybridShapeExtrapol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemUntil = value
+        self.com_object.ElemUntil = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def extend_edges_mode(self) -> bool:

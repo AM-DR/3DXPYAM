@@ -99,7 +99,7 @@ class HybridShapePlaneOffset(Plane):
         :param Reference value:
         """
 
-        self.com_object.Plane = value
+        self.com_object.Plane = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlaneOffset(name="{self.name}")'

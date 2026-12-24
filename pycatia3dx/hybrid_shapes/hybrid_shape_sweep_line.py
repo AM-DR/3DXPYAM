@@ -58,7 +58,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.AngleLaw = value
+        self.com_object.AngleLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def angle_law_inversion(self) -> int:
@@ -226,7 +226,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.DraftDirection = value
+        self.com_object.DraftDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_guide_crv(self) -> Reference:
@@ -248,7 +248,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstGuideCrv = value
+        self.com_object.FirstGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_guide_surf(self) -> Reference:
@@ -270,7 +270,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstGuideSurf = value
+        self.com_object.FirstGuideSurf = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_length_law(self) -> Reference:
@@ -292,7 +292,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstLengthLaw = value
+        self.com_object.FirstLengthLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_length_law_inversion(self) -> int:
@@ -422,7 +422,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondGuideCrv = value
+        self.com_object.SecondGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_guide_surf(self) -> Reference:
@@ -444,7 +444,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondGuideSurf = value
+        self.com_object.SecondGuideSurf = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_length_law(self) -> Reference:
@@ -466,7 +466,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondLengthLaw = value
+        self.com_object.SecondLengthLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_length_law_inversion(self) -> int:
@@ -605,7 +605,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def trim_option(self) -> int:

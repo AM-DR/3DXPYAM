@@ -182,7 +182,7 @@ class HybridShapePlaneEquation(Plane):
         :param Reference value:
         """
 
-        self.com_object.RefAxisSystem = value
+        self.com_object.RefAxisSystem = value.com_object if hasattr(value, "com_object") else value
 
     def get_reference_point(self) -> Reference:
         """

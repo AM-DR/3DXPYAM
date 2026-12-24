@@ -33,6 +33,8 @@ def return_real_object(application: 'Application', any_object: 'AnyObject') -> A
         return vpm_types[type_string](any_object.com_object)
 
     if type_string == 'CATIAApplicationCoClass':
+        from pycatia3dx.interfaces.application import Application
+
         return Application(any_object.com_object)
 
     # todo: add more types. there's going to be a lot I suspect

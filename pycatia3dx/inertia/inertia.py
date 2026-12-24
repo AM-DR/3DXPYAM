@@ -149,7 +149,7 @@ class Inertia(AnyObject):
         vba_function_name = 'get_inertia_matrix'
         vba_code = """
         Public Function get_inertia_matrix(inertia)
-            Dim oMatrix (8)
+            Dim oMatrix(8)
             inertia.GetInertiaMatrix oMatrix
             get_inertia_matrix = oMatrix
         End Function
@@ -271,7 +271,7 @@ class Inertia(AnyObject):
         vba_function_name = 'get_principal_moments'
         vba_code = """
         Public Function get_principal_moments(inertia)
-            Dim oValues (2)
+            Dim oValues(2)
             inertia.GetPrincipalMoments oValues
             get_principal_moments = oValues
         End Function

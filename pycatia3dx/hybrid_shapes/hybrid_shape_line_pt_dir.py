@@ -100,7 +100,7 @@ class HybridShapeLinePtDir(Line):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Dir = value
+        self.com_object.Dir = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_offset(self) -> Length:
@@ -184,7 +184,7 @@ class HybridShapeLinePtDir(Line):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -216,7 +216,7 @@ class HybridShapeLinePtDir(Line):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def get_length_type(self) -> int:
         """

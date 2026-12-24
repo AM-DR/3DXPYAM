@@ -77,7 +77,7 @@ class HybridShapePointOnSurface(Point):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def offset(self) -> Length:
@@ -133,7 +133,7 @@ class HybridShapePointOnSurface(Point):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface(self) -> Reference:
@@ -164,7 +164,7 @@ class HybridShapePointOnSurface(Point):
         :param Reference value:
         """
 
-        self.com_object.Surface = value
+        self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePointOnSurface(name="{self.name}")'

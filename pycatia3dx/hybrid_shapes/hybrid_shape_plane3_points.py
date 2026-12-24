@@ -75,7 +75,7 @@ class HybridShapePlane3Points(Plane):
         :param Reference value:
         """
 
-        self.com_object.First = value
+        self.com_object.First = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second(self) -> Reference:
@@ -104,7 +104,7 @@ class HybridShapePlane3Points(Plane):
         :param Reference value:
         """
 
-        self.com_object.Second = value
+        self.com_object.Second = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def third(self) -> Reference:
@@ -133,7 +133,7 @@ class HybridShapePlane3Points(Plane):
         :param Reference value:
         """
 
-        self.com_object.Third = value
+        self.com_object.Third = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlane3Points(name="{self.name}")'

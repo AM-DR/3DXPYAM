@@ -128,7 +128,7 @@ class HybridShapePositionTransform(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Profile = value
+        self.com_object.Profile = value.com_object if hasattr(value, "com_object") else value
 
     def get_nb_pos_angle(self) -> int:
         """

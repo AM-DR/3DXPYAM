@@ -75,7 +75,7 @@ class HybridShapeCombine(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction1 = value
+        self.com_object.Direction1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction2(self) -> HybridShapeDirection:
@@ -108,7 +108,7 @@ class HybridShapeCombine(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction2 = value
+        self.com_object.Direction2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem1(self) -> Reference:
@@ -142,7 +142,7 @@ class HybridShapeCombine(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Elem1 = value
+        self.com_object.Elem1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem2(self) -> Reference:
@@ -177,7 +177,7 @@ class HybridShapeCombine(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Elem2 = value
+        self.com_object.Elem2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def nearest_solution(self) -> int:

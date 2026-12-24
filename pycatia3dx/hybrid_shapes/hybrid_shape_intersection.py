@@ -74,7 +74,7 @@ class HybridShapeIntersection(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Element1 = value
+        self.com_object.Element1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def element2(self) -> Reference:
@@ -105,7 +105,7 @@ class HybridShapeIntersection(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Element2 = value
+        self.com_object.Element2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def extend_mode(self) -> int:

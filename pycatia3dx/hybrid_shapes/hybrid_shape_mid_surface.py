@@ -112,7 +112,7 @@ class HybridShapeMidSurface(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def threshold(self) -> Length:
@@ -134,7 +134,7 @@ class HybridShapeMidSurface(HybridShape):
         :param Length value:
         """
 
-        self.com_object.Threshold = value
+        self.com_object.Threshold = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeMidSurface(name="{self.name}")'

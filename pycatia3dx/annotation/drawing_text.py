@@ -122,7 +122,7 @@ class DrawingText(AnyObject):
         :param AnyObject value:
         """
 
-        self.com_object.AssociativeElement = value
+        self.com_object.AssociativeElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def frame_type(self) -> int:

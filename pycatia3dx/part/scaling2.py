@@ -78,7 +78,7 @@ class Scaling2(Shape):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ratio(self) -> RealParam:

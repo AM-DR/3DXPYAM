@@ -118,7 +118,7 @@ class VarRadEdgeFillet(EdgeFillet):
         :param Reference value:
         """
 
-        self.com_object.FilletSpine = value
+        self.com_object.FilletSpine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def fillet_variation(self) -> int:

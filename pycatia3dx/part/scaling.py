@@ -90,7 +90,7 @@ class Scaling(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.ScalingReference = value
+        self.com_object.ScalingReference = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Scaling(name="{self.name}")'

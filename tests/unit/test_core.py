@@ -538,6 +538,478 @@ class TestCorePackage(unittest.TestCase):
         ed = svc.plm_create("3DShape")
         self.assertIs(ed.com_object, ed_com)
 
+    def test_system_service_execute_script_and_run_macro_file(self):
+        import tempfile
+        from pycatia3dx import CATScriptLanguage, CatScriptLibraryType
+        from pycatia3dx.ecosystem.universal_client import UniversalClientController
+        from pycatia3dx.system.system_service import SystemService
+
+        # Direct SystemService.execute_script converts tuple parameters to list
+        ss_com = MagicMock()
+        ss_com.ExecuteScript.return_value = "ok"
+        ss = SystemService(ss_com)
+        res = ss.execute_script(r"C:\macros", CatScriptLibraryType.catScriptLibraryTypeDirectory, "m.catvbs", "CATMain", (1, 2))
+        self.assertEqual(res, "ok")
+        ss_com.ExecuteScript.assert_called_once_with(
+            r"C:\macros", CatScriptLibraryType.catScriptLibraryTypeDirectory, "m.catvbs", "CATMain", [1, 2]
+        )
+
+        # UniversalClientController.run_macro_file direct path
+        app = MagicMock()
+        app.system_service.execute_script.return_value = "direct_ok"
+        ctrl = UniversalClientController(application=app)
+        arg_obj = MagicMock(com_object=object())
+        out = ctrl.run_macro_file(r"C:\macros", "demo.catvbs", "CATMain", [arg_obj])
+        self.assertEqual(out, "direct_ok")
+        app.system_service.execute_script.assert_called_once_with(
+            r"C:\macros",
+            CatScriptLibraryType.catScriptLibraryTypeDirectory,
+            "demo.catvbs",
+            "CATMain",
+            [arg_obj.com_object],
+        )
+
+        # Directory fallback for .catscript (case-insensitive) and .catvbs
+        with tempfile.TemporaryDirectory() as tmp:
+            catscript_path = Path(tmp) / "Helper.CATScript"
+            catscript_path.write_text("Function CATMain()\nEnd Function\n", encoding="utf-8")
+            vbs_path = Path(tmp) / "helper.catvbs"
+            vbs_path.write_text("Function CATMain()\nEnd Function\n", encoding="utf-8")
+
+            app_cs = MagicMock()
+            app_cs.system_service.execute_script.side_effect = AttributeError("no ExecuteScript")
+            app_cs.system_service.evaluate.return_value = "cs_ok"
+            ctrl_cs = UniversalClientController(application=app_cs)
+            self.assertEqual(ctrl_cs.run_macro_file(tmp, "Helper.CATScript", "CATMain"), "cs_ok")
+            cs_call = app_cs.system_service.evaluate.call_args.args
+            self.assertEqual(cs_call[1], CATScriptLanguage.CATBasicScriptLanguage)
+            self.assertEqual(cs_call[2], "CATMain")
+
+            app_vbs = MagicMock()
+            app_vbs.system_service.execute_script.side_effect = RuntimeError("COM E_FAIL")
+            app_vbs.system_service.evaluate.return_value = "vbs_ok"
+            ctrl_vbs = UniversalClientController(application=app_vbs)
+            self.assertEqual(ctrl_vbs.run_macro_file(tmp, "helper.catvbs", "CATMain"), "vbs_ok")
+            vbs_call = app_vbs.system_service.evaluate.call_args.args
+            self.assertEqual(vbs_call[1], CATScriptLanguage.CATVBScriptLanguage)
+            self.assertEqual(vbs_call[2], "CATMain")
+
+    def test_knowledge_list_and_collection_wrapping(self):
+        from pycatia3dx.knowledge_interfaces.knowledge_collection import KnowledgeCollection
+        from pycatia3dx.knowledge_interfaces.list import List
+        from pycatia3dx.system.any_object import AnyObject
+
+        raw_item1, raw_item2 = MagicMock(name="raw1"), MagicMock(name="raw2")
+        list_com = MagicMock()
+        list_com.Count = 2
+        list_com.Add.return_value = None
+        list_com.Item.side_effect = lambda idx: raw_item1 if idx == 1 else raw_item2
+
+        lst = List(list_com)
+        wrapped_arg = AnyObject(raw_item1)
+        self.assertIsNone(lst.add(wrapped_arg))
+        list_com.Add.assert_called_once_with(raw_item1)
+
+        got_item = lst.item(1)
+        self.assertIsInstance(got_item, AnyObject)
+        self.assertIs(got_item.com_object, raw_item1)
+
+        list_com.Item.side_effect = lambda idx: raw_item1 if idx == 1 else raw_item2
+        got_sub = lst[0]
+        self.assertIsInstance(got_sub, AnyObject)
+        self.assertIs(got_sub.com_object, raw_item1)
+
+        list_com.Item.side_effect = lambda idx: raw_item1 if idx == 1 else raw_item2
+        iterated = list(lst)
+        self.assertEqual(len(iterated), 2)
+        self.assertTrue(all(isinstance(x, AnyObject) for x in iterated))
+        self.assertIs(iterated[0].com_object, raw_item1)
+        self.assertIs(iterated[1].com_object, raw_item2)
+
+        kc_com = MagicMock()
+        kc_com.Item.return_value = raw_item2
+        kc = KnowledgeCollection(kc_com)
+        kc_item = kc.item(1)
+        self.assertIsInstance(kc_item, AnyObject)
+        self.assertIs(kc_item.com_object, raw_item2)
+
+    def test_return_real_object_catia_application_coclass(self):
+        from pycatia3dx.helpers import return_real_object
+        from pycatia3dx.interfaces.application import Application
+        from pycatia3dx.system.any_object import AnyObject
+
+        app_mock = MagicMock()
+        app_mock.vba_type_name.return_value = "CATIAApplicationCoClass"
+        raw_app_com = MagicMock(name="AppCOM")
+        res = return_real_object(app_mock, AnyObject(raw_app_com))
+        self.assertIsInstance(res, Application)
+        self.assertIs(res.com_object, raw_app_com)
+
+    def test_instance_factory_instantiation_mode_spelling(self):
+        from pycatia3dx.mmr_automation_interfaces.instance_factory import InstanceFactory
+
+        class _SpecFactory:
+            def __init__(self):
+                self.InstantiationMode = "Inside"
+
+        raw = _SpecFactory()
+        factory = InstanceFactory(raw)
+        self.assertEqual(factory.instantiation_mode, "Inside")
+        factory.instantiation_mode = "After"
+        self.assertEqual(raw.InstantiationMode, "After")
+        self.assertFalse(hasattr(raw, "InstantationMode"))
+
+    def test_print_area_height_fallback_and_float_annotations(self):
+        import typing
+        from pycatia3dx.drafting.print_area import PrintArea
+
+        # 1. IDL spelling AreaHeigth
+        class _HeigthCOM:
+            def __init__(self):
+                self.AreaHeigth = 100.5
+
+        pa1 = PrintArea(_HeigthCOM())
+        self.assertEqual(pa1.area_height, 100.5)
+        pa1.area_height = 200.25
+        self.assertEqual(pa1.com_object.AreaHeigth, 200.25)
+
+        # 2. Fallback spelling AreaHeight using spec'd mock (no AreaHeigth attr)
+        class _HeightOnlySpec:
+            AreaHeight = 42.0
+
+        raw_spec = MagicMock(spec=_HeightOnlySpec)
+        raw_spec.AreaHeight = 55.5
+        pa2 = PrintArea(raw_spec)
+        self.assertEqual(pa2.area_height, 55.5)
+        pa2.area_height = 88.0
+        self.assertEqual(raw_spec.AreaHeight, 88.0)
+
+        # 3. Numeric annotations are float
+        for prop_name in ("area_height", "area_low_x", "area_low_y", "area_width"):
+            prop = getattr(PrintArea, prop_name)
+            g_hints = typing.get_type_hints(prop.fget)
+            s_hints = typing.get_type_hints(prop.fset)
+            self.assertIs(g_hints["return"], float, f"{prop_name} getter return should be float")
+            self.assertIs(s_hints["value"], float, f"{prop_name} setter value should be float")
+
+    def test_base_classes_repr_without_name(self):
+        from pycatia3dx.system.cat_base_dispatch import CATBaseDispatch
+        from pycatia3dx.system.cat_base_unknown import CATBaseUnknown
+        from pycatia3dx.system.i_dispatch import IDispatch
+        from pycatia3dx.system_ts.i_unknown import IUnknown
+
+        for cls in (IUnknown, IDispatch, CATBaseUnknown, CATBaseDispatch):
+            obj = cls(MagicMock())
+            r = repr(obj)
+            self.assertIn(cls.__name__.lower(), r.lower())
+            named_obj = cls(MagicMock())
+            named_obj.name = "DemoObj"
+            self.assertIn("DemoObj", repr(named_obj))
+
+    def test_csv_tools_convert_units_error_interpolation(self):
+        from pycatia3dx.scripts.csv_tools import convert_units
+
+        with self.assertRaises(FloatingPointError) as ctx:
+            convert_units("not_a_number", "mm")
+        msg = str(ctx.exception)
+        self.assertIn("not_a_number", msg)
+        self.assertNotIn("{number}", msg)
+
+    def test_unwrapped_com_setters_targeted_and_repo_ast(self):
+        import ast
+        from pycatia3dx.drafting.drawing_root import DrawingRoot
+        from pycatia3dx.mmr_automation_interfaces.axis_system import AxisSystem
+        from pycatia3dx.mmr_automation_interfaces.part import Part
+        from pycatia3dx.part.mirror import Mirror
+        from pycatia3dx.sketcher.ellipse_2d import Ellipse2D
+
+        # Targeted mock tests
+        cases = [
+            (Part, "main_body", "MainBody"),
+            (DrawingRoot, "active_sheet", "ActiveSheet"),
+            (Ellipse2D, "center_point", "CenterPoint"),
+            (Mirror, "mirroring_plane", "MirroringPlane"),
+            (AxisSystem, "origin_point", "OriginPoint"),
+        ]
+        for cls, py_prop, com_attr in cases:
+            host_com = MagicMock()
+            obj = cls(host_com)
+            raw_val = object()
+            wrapped_val = MagicMock(com_object=raw_val)
+            setattr(obj, py_prop, wrapped_val)
+            self.assertIs(getattr(host_com, com_attr), raw_val, f"{cls.__name__}.{py_prop} did not unwrap .com_object")
+            setattr(obj, py_prop, raw_val)
+            self.assertIs(getattr(host_com, com_attr), raw_val, f"{cls.__name__}.{py_prop} did not accept raw COM")
+
+        # AST regression test across entire pycatia3dx/ tree
+        pkg_root = Path(__file__).resolve().parents[2] / "pycatia3dx"
+        enum_classes: set[str] = set()
+        com_wrapper_classes: set[str] = set()
+        parsed_files: list[tuple[str, ast.Module]] = []
+
+        for py_file in sorted(pkg_root.rglob("*.py")):
+            if "__pycache__" in py_file.parts:
+                continue
+            rel = str(py_file.relative_to(pkg_root.parent))
+            tree = ast.parse(py_file.read_text(encoding="utf-8", errors="replace"), filename=str(py_file))
+            parsed_files.append((rel, tree))
+            for n in tree.body:
+                if isinstance(n, ast.ClassDef):
+                    bases = [ast.unparse(b) for b in n.bases]
+                    if any("Enum" in b for b in bases):
+                        enum_classes.add(n.name)
+                    elif not any("Exception" in b or "Error" in b for b in bases):
+                        if not rel.startswith("pycatia3dx\\types\\") and not rel.startswith("pycatia3dx/types/"):
+                            com_wrapper_classes.add(n.name)
+
+        unwrapped_setters: list[str] = []
+        for rel, tree in parsed_files:
+            if rel.startswith(("pycatia3dx\\ecosystem\\", "pycatia3dx/ecosystem/", "pycatia3dx\\types\\", "pycatia3dx/types/")):
+                continue
+            for cls in tree.body:
+                if not isinstance(cls, ast.ClassDef):
+                    continue
+                for fn in cls.body:
+                    if not isinstance(fn, ast.FunctionDef) or fn.name.startswith("__"):
+                        continue
+                    param_types = {}
+                    for a in fn.args.args[1:]:
+                        if a.annotation:
+                            ann_s = ast.unparse(a.annotation)
+                            if ann_s in com_wrapper_classes and ann_s not in enum_classes:
+                                param_types[a.arg] = ann_s
+                    if not param_types:
+                        continue
+                    reassigned = set()
+                    for sub in ast.walk(fn):
+                        if isinstance(sub, ast.Assign):
+                            for t in sub.targets:
+                                if isinstance(t, ast.Name) and t.id in param_types:
+                                    reassigned.add(t.id)
+                    for sub in ast.walk(fn):
+                        if isinstance(sub, ast.Assign):
+                            for t in sub.targets:
+                                if (
+                                    isinstance(t, ast.Attribute)
+                                    and isinstance(t.value, ast.Attribute)
+                                    and t.value.attr == "com_object"
+                                    and isinstance(sub.value, ast.Name)
+                                    and sub.value.id in param_types
+                                    and sub.value.id not in reassigned
+                                ):
+                                    unwrapped_setters.append(f"{rel}:{sub.lineno} {cls.name}.{fn.name}")
+
+        self.assertEqual(unwrapped_setters, [], f"Unwrapped COM setters found: {unwrapped_setters}")
+
+    def test_measure_item_set_axis_and_set_selection(self):
+        from pycatia3dx.measure.measure_item import MeasureItem
+
+        vals12 = (0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+        floats12 = tuple(float(v) for v in vals12)
+
+        # set_axis_system_on_measure: validation, direct, VBScript fallback
+        mi_com = MagicMock()
+        mi = MeasureItem(mi_com)
+        with self.assertRaises(ValueError):
+            mi.set_axis_system_on_measure((0.0, 1.0, 2.0))
+
+        mi.set_axis_system_on_measure(vals12)
+        mi_com.SetAxisSystemOnMeasure.assert_called_once_with(floats12)
+
+        mi_com_fb = MagicMock()
+        mi_com_fb.SetAxisSystemOnMeasure.side_effect = RuntimeError("DISP_E_BADPARAMCOUNT")
+        mi_fb = MeasureItem(mi_com_fb)
+        mi_fb.set_axis_system_on_measure(vals12)
+        eval_call = mi_com_fb.Application.SystemService.Evaluate.call_args.args
+        self.assertEqual(eval_call[1], 0)
+        self.assertEqual(eval_call[2], "pycatiaArrayIn")
+        self.assertEqual(eval_call[3], [mi_com_fb, *floats12])
+
+        # set_selection: unwrap .com_object, direct, VBScript fallback
+        raw1, raw2 = object(), object()
+        s1 = MagicMock(com_object=raw1)
+        mi_sel_com = MagicMock()
+        mi_sel = MeasureItem(mi_sel_com)
+        mi_sel.set_selection((s1, raw2))
+        mi_sel_com.SetSelection.assert_called_once_with((raw1, raw2))
+
+        mi_sel_fb_com = MagicMock()
+        mi_sel_fb_com.SetSelection.side_effect = RuntimeError("DISP_E_BADPARAMCOUNT")
+        mi_sel_fb = MeasureItem(mi_sel_fb_com)
+        mi_sel_fb.set_selection((s1, raw2))
+        eval_sel = mi_sel_fb_com.Application.SystemService.Evaluate.call_args.args
+        self.assertEqual(eval_sel[1], 0)
+        self.assertEqual(eval_sel[2], "pycatiaArrayIn")
+        self.assertEqual(eval_sel[3], [mi_sel_fb_com, raw1, raw2])
+
+    def test_safearray_methods_direct_and_vbscript_fallback(self):
+        from pycatia3dx.drafting.drawing_service import DrawingService
+        from pycatia3dx.mmr_automation_interfaces.axis_system import AxisSystem
+        from pycatia3dx.mode.position import Position
+        from pycatia3dx.part.draft_domain import DraftDomain
+        from pycatia3dx.part.prism import Prism
+        from pycatia3dx.sketcher.circle_2d import Circle2D
+        from pycatia3dx.sketcher.curve_2d import Curve2D
+        from pycatia3dx.sketcher.point_2d import Point2D
+
+        # (cls, method, com_method, call_args, direct_return, fallback_return)
+        cases = [
+            # Formerly tuple-arg
+            (Curve2D, "get_point_at_param", "GetPointAtParam", (0.5,), [1.0, 2.0], (3.0, 4.0)),
+            (DraftDomain, "get_pulling_direction", "GetPullingDirection", (), [0.0, 0.0, 1.0], (0.0, 1.0, 0.0)),
+            (DrawingService, "standard_names_list", "StandardNamesList", (), ["ISO", "ANSI"], ("DIN", "JIS")),
+            (Position, "get_abs_components", "GetAbsComponents", (), list(range(12)), tuple(float(i) for i in range(12))),
+            # Formerly zero-arg
+            (Circle2D, "get_center", "GetCenter", (), [5.0, 6.0], (7.0, 8.0)),
+            (Point2D, "get_coordinates", "GetCoordinates", (), [1.5, 2.5], (3.5, 4.5)),
+            (Prism, "get_direction", "GetDirection", (), [1.0, 0.0, 0.0], (0.0, 0.0, 1.0)),
+            (AxisSystem, "get_origin", "GetOrigin", (), [10.0, 20.0, 30.0], (1.0, 2.0, 3.0)),
+        ]
+        for cls, py_meth, com_meth, args, direct_ret, fb_ret in cases:
+            # 1. Direct COM fast-path
+            com_ok = MagicMock()
+            if cls is DrawingService:
+                com_ok.NumberOfStandards = len(fb_ret)
+            getattr(com_ok, com_meth).return_value = direct_ret
+            res_ok = getattr(cls(com_ok), py_meth)(*args)
+            self.assertEqual(res_ok, tuple(direct_ret), f"{cls.__name__}.{py_meth} direct path failed")
+            com_ok.Application.SystemService.Evaluate.assert_not_called()
+
+            # 2. VBScript fallback on DISP_E_BADPARAMCOUNT
+            com_fb = MagicMock()
+            if cls is DrawingService:
+                com_fb.NumberOfStandards = len(fb_ret)
+            getattr(com_fb, com_meth).side_effect = RuntimeError("DISP_E_BADPARAMCOUNT")
+            com_fb.Application.SystemService.Evaluate.return_value = list(fb_ret)
+            res_fb = getattr(cls(com_fb), py_meth)(*args)
+            self.assertEqual(res_fb, tuple(fb_ret), f"{cls.__name__}.{py_meth} fallback failed")
+            ev_args = com_fb.Application.SystemService.Evaluate.call_args.args
+            self.assertEqual(ev_args[1], 0, f"{cls.__name__}.{py_meth} must use VBScript lang=0")
+            self.assertFalse(ev_args[2].startswith("_"), f"{cls.__name__}.{py_meth} fn name starts with '_'")
+
+    def test_no_type_checking_only_runtime_uses(self):
+        import ast
+
+        pkg_root = Path(__file__).resolve().parents[2] / "pycatia3dx"
+        tc_runtime_bugs: list[dict] = []
+
+        for p in sorted(pkg_root.rglob("*.py")):
+            if "__pycache__" in p.parts:
+                continue
+            rel = str(p.relative_to(pkg_root.parent))
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"), filename=str(p))
+
+            tc_names: set[str] = set()
+            runtime_defs: set[str] = set()
+
+            for stmt in tree.body:
+                if isinstance(stmt, ast.If) and ast.unparse(stmt.test) == "TYPE_CHECKING":
+                    for sub in ast.walk(stmt):
+                        if isinstance(sub, ast.ImportFrom):
+                            for a in sub.names:
+                                tc_names.add(a.asname or a.name)
+                        elif isinstance(sub, ast.Import):
+                            for a in sub.names:
+                                tc_names.add(a.asname or a.name.split(".")[0])
+                else:
+                    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        runtime_defs.add(stmt.name)
+                    elif isinstance(stmt, ast.ImportFrom):
+                        for a in stmt.names:
+                            runtime_defs.add(a.asname or a.name)
+                    elif isinstance(stmt, ast.Import):
+                        for a in stmt.names:
+                            runtime_defs.add(a.asname or a.name.split(".")[0])
+
+            tc_only = tc_names - runtime_defs
+            if not tc_only:
+                continue
+
+            has_future_annotations = any(
+                isinstance(s, ast.ImportFrom)
+                and s.module == "__future__"
+                and any(a.name == "annotations" for a in s.names)
+                for s in tree.body
+            )
+
+            def collect_local_defs(fn_node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+                defs = {a.arg for a in fn_node.args.posonlyargs + fn_node.args.args + fn_node.args.kwonlyargs}
+                if fn_node.args.vararg:
+                    defs.add(fn_node.args.vararg.arg)
+                if fn_node.args.kwarg:
+                    defs.add(fn_node.args.kwarg.arg)
+                for stmt in fn_node.body:
+                    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        defs.add(stmt.name)
+                        continue
+                    for sub in ast.walk(stmt):
+                        if isinstance(sub, ast.ImportFrom):
+                            for a in sub.names:
+                                defs.add(a.asname or a.name)
+                        elif isinstance(sub, ast.Import):
+                            for a in sub.names:
+                                defs.add(a.asname or a.name.split(".")[0])
+                        elif isinstance(sub, ast.Assign):
+                            for t in sub.targets:
+                                if isinstance(t, ast.Name):
+                                    defs.add(t.id)
+                return defs
+
+            def scan_fn(fn_node: ast.FunctionDef | ast.AsyncFunctionDef, outer_defs: set[str]) -> None:
+                cur_defs = outer_defs | collect_local_defs(fn_node)
+
+                def scan_runtime(expr_or_stmt):
+                    if isinstance(expr_or_stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        for d in expr_or_stmt.decorator_list:
+                            scan_runtime(d)
+                        for d in expr_or_stmt.args.defaults:
+                            scan_runtime(d)
+                        for d in expr_or_stmt.args.kw_defaults:
+                            if d is not None:
+                                scan_runtime(d)
+                        if not has_future_annotations:
+                            for a in (
+                                expr_or_stmt.args.posonlyargs
+                                + expr_or_stmt.args.args
+                                + expr_or_stmt.args.kwonlyargs
+                            ):
+                                if a.annotation:
+                                    scan_runtime(a.annotation)
+                            if expr_or_stmt.returns:
+                                scan_runtime(expr_or_stmt.returns)
+                        scan_fn(expr_or_stmt, cur_defs)
+                        return
+                    if isinstance(expr_or_stmt, ast.AnnAssign):
+                        if not has_future_annotations and expr_or_stmt.annotation:
+                            scan_runtime(expr_or_stmt.annotation)
+                        if expr_or_stmt.value:
+                            scan_runtime(expr_or_stmt.value)
+                        return
+                    if isinstance(expr_or_stmt, ast.Name) and isinstance(expr_or_stmt.ctx, ast.Load):
+                        if expr_or_stmt.id in tc_only and expr_or_stmt.id not in cur_defs:
+                            tc_runtime_bugs.append({
+                                "file": rel,
+                                "func": fn_node.name,
+                                "line": expr_or_stmt.lineno,
+                                "name": expr_or_stmt.id,
+                            })
+                        return
+                    for child in ast.iter_child_nodes(expr_or_stmt):
+                        scan_runtime(child)
+
+                for s in fn_node.body:
+                    scan_runtime(s)
+
+            for stmt in tree.body:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    scan_fn(stmt, set())
+                elif isinstance(stmt, ast.ClassDef):
+                    for member in stmt.body:
+                        if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            scan_fn(member, set())
+
+        self.assertEqual(tc_runtime_bugs, [], f"TYPE_CHECKING-only runtime uses found: {tc_runtime_bugs}")
+
 
 if __name__ == "__main__":
     unittest.main()

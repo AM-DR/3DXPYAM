@@ -66,7 +66,7 @@ class HybridShapeTransfer(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElementToTransfer = value
+        self.com_object.ElementToTransfer = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface_to_unfold(self) -> Reference:
@@ -88,7 +88,7 @@ class HybridShapeTransfer(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SurfaceToUnfold = value
+        self.com_object.SurfaceToUnfold = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def type_of_transfer(self) -> int:
@@ -163,7 +163,7 @@ class HybridShapeTransfer(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.UnfoldedSurface = value
+        self.com_object.UnfoldedSurface = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeTransfer(name="{self.name}")'

@@ -13,6 +13,7 @@ Provides:
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 from pycatia3dx import CATScriptLanguage, CatScriptLibraryType
@@ -360,14 +361,24 @@ class UniversalClientController:
     ) -> Any:
         """Execute an external ``.catvbs``, ``.CATScript``, or ``.catvba`` macro."""
         unwrapped = [unwrap_com_arg(p) for p in params]
-        res = self.application.system_service.execute_script(
-            library_name,
-            library_type,
-            program_name,
-            function_name,
-            unwrapped,
-        )
-        return wrap_com_result(res)
+        try:
+            res = self.application.system_service.execute_script(
+                library_name,
+                library_type,
+                program_name,
+                function_name,
+                unwrapped,
+            )
+            return wrap_com_result(res)
+        except Exception:
+            if library_type == CatScriptLibraryType.catScriptLibraryTypeDirectory:
+                macro_path = Path(library_name) / program_name
+                if macro_path.is_file():
+                    script_text = macro_path.read_text(encoding="utf-8")
+                    if macro_path.suffix.lower() == ".catscript":
+                        return self.evaluate_catscript(script_text, function_name, params)
+                    return self.evaluate_vbscript(script_text, function_name, params)
+            raise
 
     # ------------------------------------------------------------------
     # High-level PLM Session Helpers (Search / Open / Create / Save / Refresh)
@@ -403,13 +414,13 @@ class UniversalClientController:
             return self.application.active_editor
         except Exception:
             vb_code = (
-                "Function pycatia_plm_open(openSvc, entity)\n"
+                "Function pycatiaPlmOpen(openSvc, entity)\n"
                 "    Dim edt\n"
                 "    openSvc.PLMOpen entity, edt\n"
-                "    Set pycatia_plm_open = edt\n"
+                "    Set pycatiaPlmOpen = edt\n"
                 "End Function"
             )
-            edt = self.evaluate_vbscript(vb_code, "pycatia_plm_open", [open_svc, raw_entity])
+            edt = self.evaluate_vbscript(vb_code, "pycatiaPlmOpen", [open_svc, raw_entity])
             if edt is None:
                 return self.application.active_editor
             from pycatia3dx.interfaces.editor import Editor

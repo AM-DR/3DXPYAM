@@ -120,7 +120,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem_to_rotate(self) -> Reference:
@@ -148,7 +148,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToRotate = value
+        self.com_object.ElemToRotate = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_element(self) -> Reference:
@@ -170,7 +170,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstElement = value
+        self.com_object.FirstElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_point(self) -> Reference:
@@ -192,7 +192,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstPoint = value
+        self.com_object.FirstPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation_of_first_element(self) -> bool:
@@ -289,7 +289,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondElement = value
+        self.com_object.SecondElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_point(self) -> Reference:
@@ -311,7 +311,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondPoint = value
+        self.com_object.SecondPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def third_point(self) -> Reference:
@@ -333,7 +333,7 @@ class HybridShapeRotate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ThirdPoint = value
+        self.com_object.ThirdPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def volume_result(self) -> bool:

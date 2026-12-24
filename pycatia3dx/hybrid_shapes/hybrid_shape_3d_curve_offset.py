@@ -61,7 +61,7 @@ class HybridShape3DCurveOffset(HybridShape):
         :param Length value:
         """
 
-        self.com_object.CornerRadiusValue = value
+        self.com_object.CornerRadiusValue = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def corner_tension_value(self) -> float:
@@ -105,7 +105,7 @@ class HybridShape3DCurveOffset(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.CurveToOffset = value
+        self.com_object.CurveToOffset = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction(self) -> HybridShapeDirection:
@@ -127,7 +127,7 @@ class HybridShape3DCurveOffset(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def invert_direction(self) -> bool:
@@ -171,7 +171,7 @@ class HybridShape3DCurveOffset(HybridShape):
         :param Length value:
         """
 
-        self.com_object.OffsetValue = value
+        self.com_object.OffsetValue = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShape3DCurveOffset(name="{self.name}")'

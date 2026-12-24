@@ -73,7 +73,7 @@ class HybridShapePointBetween(Point):
         :param Reference value:
         """
 
-        self.com_object.FirstPoint = value
+        self.com_object.FirstPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation(self) -> int:
@@ -155,7 +155,7 @@ class HybridShapePointBetween(Point):
         :param Reference value:
         """
 
-        self.com_object.SecondPoint = value
+        self.com_object.SecondPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -189,7 +189,7 @@ class HybridShapePointBetween(Point):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePointBetween(name="{self.name}")'

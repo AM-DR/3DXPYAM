@@ -112,7 +112,7 @@ class HybridShapeAxisToAxis(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToTransform = value
+        self.com_object.ElemToTransform = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def reference_axis(self) -> Reference:
@@ -141,7 +141,7 @@ class HybridShapeAxisToAxis(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ReferenceAxis = value
+        self.com_object.ReferenceAxis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def target_axis(self) -> Reference:
@@ -170,7 +170,7 @@ class HybridShapeAxisToAxis(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.TargetAxis = value
+        self.com_object.TargetAxis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def volume_result(self) -> bool:

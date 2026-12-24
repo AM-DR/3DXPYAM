@@ -69,7 +69,7 @@ class FaceFillet(Fillet):
         :param Reference value:
         """
 
-        self.com_object.FirstFace = value
+        self.com_object.FirstFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def radius(self) -> Length:
@@ -121,7 +121,7 @@ class FaceFillet(Fillet):
         :param Reference value:
         """
 
-        self.com_object.SecondFace = value
+        self.com_object.SecondFace = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'FaceFillet(name="{self.name}")'

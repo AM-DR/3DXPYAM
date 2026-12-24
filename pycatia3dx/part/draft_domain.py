@@ -12,6 +12,7 @@ from pycatia3dx.knowledge_interfaces.angle import Angle
 from pycatia3dx.mode.reference import Reference
 from pycatia3dx.mode.references import References
 from pycatia3dx.system.any_object import AnyObject
+from pycatia3dx.measure._com_arrays import call_array_out_method
 
 
 class DraftDomain(AnyObject):
@@ -146,7 +147,7 @@ class DraftDomain(AnyObject):
         :param Reference value:
         """
 
-        self.com_object.NeutralElement = value
+        self.com_object.NeutralElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def neutral_propagation_mode(self) -> int:
@@ -211,7 +212,7 @@ class DraftDomain(AnyObject):
         :param Reference value:
         """
 
-        self.com_object.PullingDirectionElement = value
+        self.com_object.PullingDirectionElement = value.com_object if hasattr(value, "com_object") else value
 
     def add_face_to_draft(self, i_face: Reference) -> None:
         """
@@ -239,7 +240,7 @@ class DraftDomain(AnyObject):
         """
         return self.com_object.AddFaceToDraft(i_face.com_object)
 
-    def get_pulling_direction(self, io_pulling_direction: tuple) -> None:
+    def get_pulling_direction(self, io_pulling_direction: tuple | None = None) -> tuple | None:
         """
         .. note::
 
@@ -265,7 +266,13 @@ class DraftDomain(AnyObject):
         :param tuple io_pulling_direction:
         :return: None
         """
-        return self.com_object.GetPullingDirection(io_pulling_direction)
+        try:
+            direct = self.com_object.GetPullingDirection() if io_pulling_direction is None else self.com_object.GetPullingDirection(io_pulling_direction)
+            if isinstance(direct, (tuple, list)):
+                return tuple(direct)
+        except Exception:
+            pass
+        return call_array_out_method(self, "GetPullingDirection", 3)
 
     def remove_face_to_draft(self, i_face: Reference) -> None:
         """

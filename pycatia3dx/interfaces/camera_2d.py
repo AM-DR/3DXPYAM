@@ -67,7 +67,7 @@ class Camera2D(Camera):
         :param ViewPoint2D value:
         """
 
-        self.com_object.ViewPoint2D = value
+        self.com_object.ViewPoint2D = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Camera2D(name="{self.name}")'

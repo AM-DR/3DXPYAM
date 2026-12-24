@@ -55,7 +55,7 @@ class AutoDraft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.FunctionalFace = value
+        self.com_object.FunctionalFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def functional_faces(self) -> References:
@@ -107,7 +107,7 @@ class AutoDraft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.MainDraftAngle = value
+        self.com_object.MainDraftAngle = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def mode(self) -> Reference:
@@ -136,7 +136,7 @@ class AutoDraft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.Mode = value
+        self.com_object.Mode = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def parting_element(self) -> Reference:
@@ -166,7 +166,7 @@ class AutoDraft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.PartingElement = value
+        self.com_object.PartingElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def pulling_direction(self) -> Reference:
@@ -196,7 +196,7 @@ class AutoDraft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.PullingDirection = value
+        self.com_object.PullingDirection = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'AutoDraft(name="{self.name}")'

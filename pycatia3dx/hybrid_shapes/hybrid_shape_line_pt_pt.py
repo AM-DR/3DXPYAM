@@ -122,7 +122,7 @@ class HybridShapeLinePtPt(Line):
         :param Reference value:
         """
 
-        self.com_object.PtExtremity = value
+        self.com_object.PtExtremity = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def pt_origin(self) -> Reference:
@@ -153,7 +153,7 @@ class HybridShapeLinePtPt(Line):
         :param Reference value:
         """
 
-        self.com_object.PtOrigine = value
+        self.com_object.PtOrigine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -185,7 +185,7 @@ class HybridShapeLinePtPt(Line):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def get_length_type(self) -> int:
         """

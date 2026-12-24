@@ -85,7 +85,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstElem = value
+        self.com_object.FirstElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_law_relimiter(self) -> Reference:
@@ -115,7 +115,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstLawRelimiter = value
+        self.com_object.FirstLawRelimiter = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_orientation(self) -> int:
@@ -161,7 +161,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.HoldCurve = value
+        self.com_object.HoldCurve = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def integrated_law(self) -> HybridShapeIntegratedLaw:
@@ -193,7 +193,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param HybridShapeIntegratedLaw value:
         """
 
-        self.com_object.IntegratedLaw = value
+        self.com_object.IntegratedLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def radius(self) -> Length:
@@ -304,7 +304,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondElem = value
+        self.com_object.SecondElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_law_relimiter(self) -> Reference:
@@ -334,7 +334,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondLawRelimiter = value
+        self.com_object.SecondLawRelimiter = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_orientation(self) -> int:
@@ -406,7 +406,7 @@ class HybridShapeFilletBiTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def supports_trim_mode(self) -> int:

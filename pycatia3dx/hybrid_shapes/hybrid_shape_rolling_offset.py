@@ -97,7 +97,7 @@ class HybridShapeRollingOffset(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def get_curve(self, i_pos: int) -> Reference:
         """

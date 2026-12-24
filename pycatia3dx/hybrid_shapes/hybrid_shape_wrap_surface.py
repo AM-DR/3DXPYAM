@@ -106,7 +106,7 @@ class HybridShapeWrapSurface(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ReferenceSurface = value
+        self.com_object.ReferenceSurface = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface(self) -> Reference:
@@ -135,7 +135,7 @@ class HybridShapeWrapSurface(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Surface = value
+        self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def target_surface(self) -> Reference:
@@ -163,7 +163,7 @@ class HybridShapeWrapSurface(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.TargetSurface = value
+        self.com_object.TargetSurface = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeWrapSurface(name="{self.name}")'

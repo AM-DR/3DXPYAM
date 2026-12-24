@@ -120,7 +120,7 @@ class HybridShapeAxisLine(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def element(self) -> Reference:

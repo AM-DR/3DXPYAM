@@ -199,6 +199,38 @@ class SystemService(AnyObject):
         """
         return self.com_object.ExecuteProcessus(i_executable_path)
 
+    def execute_script(
+            self,
+            i_library_name: str,
+            i_type: int,
+            i_program_name: str,
+            i_function_name: str,
+            i_parameters: Union[list, tuple] = (),
+    ) -> CATVariant:
+        """
+        .. note::
+
+            3DEXPERIENCE Automation Help (2025-09-13 15:35:27.265802)
+                Func ExecuteScript(CATBSTR iLibraryName,CatScriptLibraryType iType,
+                CATBSTR iProgramName,CATBSTR iFunctionName,
+                CATSafeArrayVariant iParameters) As CATVariant
+                    Executes a scripted function from a macro library.
+
+        :param str i_library_name:
+        :param int i_type:
+        :param str i_program_name:
+        :param str i_function_name:
+        :param Union[list, tuple] i_parameters:
+        :return: CATVariant
+        """
+        return self.com_object.ExecuteScript(
+            i_library_name,
+            i_type,
+            i_program_name,
+            i_function_name,
+            list(i_parameters),
+        )
+
     def get_message(self, i_catalog_name: str, i_message_key: str, i_msg_parameters: tuple, i_default_msg: str) -> str:
         """
         .. note::

@@ -76,7 +76,7 @@ class HybridShapeProject(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem_to_project(self) -> Reference:
@@ -107,7 +107,7 @@ class HybridShapeProject(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToProject = value
+        self.com_object.ElemToProject = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def extrapolation_mode(self) -> int:
@@ -295,7 +295,7 @@ class HybridShapeProject(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def p_3d_smoothing(self) -> bool:

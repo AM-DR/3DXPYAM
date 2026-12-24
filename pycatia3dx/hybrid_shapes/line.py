@@ -69,7 +69,7 @@ class Line(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstUptoElem = value
+        self.com_object.FirstUptoElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_upto_elem(self) -> Reference:
@@ -98,7 +98,7 @@ class Line(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondUptoElem = value
+        self.com_object.SecondUptoElem = value.com_object if hasattr(value, "com_object") else value
 
     def get_direction(self) -> tuple | None:
         """
@@ -133,7 +133,7 @@ class Line(HybridShape):
         vba_function_name = 'get_direction'
         vba_code = """
         Public Function get_direction(line)
-            Dim oDirection (2)
+            Dim oDirection(2)
             line.GetDirection oDirection
             get_direction = oDirection
         End Function
@@ -181,7 +181,7 @@ class Line(HybridShape):
         vba_function_name = 'get_origin'
         vba_code = """
         Public Function get_origin(line)
-            Dim oOrigin (2)
+            Dim oOrigin(2)
             line.GetOrigin oOrigin
             get_origin = oOrigin
         End Function

@@ -75,7 +75,7 @@ class HybridShapeHelix(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def clockwise_revolution(self) -> bool:
@@ -242,7 +242,7 @@ class HybridShapeHelix(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Profile = value
+        self.com_object.Profile = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def revol_number(self) -> RealParam:
@@ -309,7 +309,7 @@ class HybridShapeHelix(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.StartingPoint = value
+        self.com_object.StartingPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def taper_angle(self) -> Angle:

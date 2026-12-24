@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from pycatia3dx.drafting.drawing_gen_view_properties import DrawingGenViewProperties
 from pycatia3dx.system.any_object import AnyObject
+from pycatia3dx.measure._com_arrays import call_array_out_method_with_args
 
 if TYPE_CHECKING:
     from pycatia3dx.drafting.drawing_view import DrawingView
@@ -104,7 +105,7 @@ class DrawingGenView(AnyObject):
         :param DrawingGenViewProperties value:
         """
 
-        self.com_object.GenViewProperties = value
+        self.com_object.GenViewProperties = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def number_of_breakouts(self) -> int:
@@ -694,7 +695,7 @@ class DrawingGenView(AnyObject):
         """
         return self.com_object.GetAxisSystem(o_product.com_object, o_axis_systeme.com_object)
 
-    def get_link(self, i_index_link: int, o_info_on_view_link: tuple) -> None:
+    def get_link(self, i_index_link: int, o_info_on_view_link: tuple | None = None) -> tuple | None:
         """
         .. note::
 
@@ -737,7 +738,16 @@ class DrawingGenView(AnyObject):
         :param tuple o_info_on_view_link:
         :return: None
         """
-        return self.com_object.GetLink(i_index_link, o_info_on_view_link)
+        try:
+            direct = self.com_object.GetLink(i_index_link) if o_info_on_view_link is None else self.com_object.GetLink(i_index_link, o_info_on_view_link)
+            if isinstance(direct, (tuple, list)):
+                return tuple(direct)
+        except Exception:
+            pass
+        size = int(self.get_number_of_info_for_link(i_index_link))
+        if size <= 0:
+            return ()
+        return call_array_out_method_with_args(self, "GetLink", size, i_index_link)
 
     def get_number_of_info_for_link(self, i_index_link: int) -> int:
         """

@@ -104,7 +104,7 @@ class HybridShapeFill(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Constraint = value
+        self.com_object.Constraint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def continuity(self) -> int:

@@ -33,7 +33,7 @@ def convert_units(number: str, unit: str) -> float:
     try:
         n = float(number)
     except ValueError:
-        raise FloatingPointError("Input {number} can not be converted to float(). Check csv data.")
+        raise FloatingPointError(f"Input {number} can not be converted to float(). Check csv data.")
 
     try:
         return float(n * unit_conversion[unit])

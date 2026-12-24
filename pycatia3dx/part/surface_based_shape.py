@@ -59,7 +59,7 @@ class SurfaceBasedShape(Shape):
         :param Reference value:
         """
 
-        self.com_object.Surface = value
+        self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'SurfaceBasedShape(name="{self.name}")'

@@ -71,7 +71,7 @@ class HybridShapeSection(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SectionPlane = value
+        self.com_object.SectionPlane = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeSection(name="{self.name}")'

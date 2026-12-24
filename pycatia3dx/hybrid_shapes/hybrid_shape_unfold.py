@@ -66,7 +66,7 @@ class HybridShapeUnfold(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.DirectionToUnfold = value
+        self.com_object.DirectionToUnfold = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def edge_to_tear_positioning_orientation(self) -> int:
@@ -115,7 +115,7 @@ class HybridShapeUnfold(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.OriginToUnfold = value
+        self.com_object.OriginToUnfold = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface_to_unfold(self) -> Reference:
@@ -139,7 +139,7 @@ class HybridShapeUnfold(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SurfaceToUnfold = value
+        self.com_object.SurfaceToUnfold = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface_type(self) -> int:
@@ -201,7 +201,7 @@ class HybridShapeUnfold(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.TargetDirection = value
+        self.com_object.TargetDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def target_orientation_mode(self) -> int:
@@ -269,7 +269,7 @@ class HybridShapeUnfold(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.TargetOrigin = value
+        self.com_object.TargetOrigin = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def target_plane(self) -> Reference:
@@ -292,7 +292,7 @@ class HybridShapeUnfold(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.TargetPlane = value
+        self.com_object.TargetPlane = value.com_object if hasattr(value, "com_object") else value
 
     def add_edge_to_tear(self, i_element: Reference) -> None:
         """

@@ -154,7 +154,7 @@ class HybridShapeLineNormal(Line):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def surface(self) -> Reference:
@@ -185,7 +185,7 @@ class HybridShapeLineNormal(Line):
         :param Reference value:
         """
 
-        self.com_object.Surface = value
+        self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
     def get_length_type(self) -> int:
         """

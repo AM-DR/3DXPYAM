@@ -92,7 +92,7 @@ class MeasurableAxisSystem(MeasurableInContext):
         vba_function_name = 'get_axis'
         vba_code = """
         Public Function get_axis(measurable_axis_system)
-            Dim oAxis (11)
+            Dim oAxis(11)
             measurable_axis_system.GetAxis oAxis
             get_axis = oAxis
         End Function

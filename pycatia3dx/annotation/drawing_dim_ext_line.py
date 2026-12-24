@@ -9,6 +9,7 @@
 """
 
 from pycatia3dx.system.any_object import AnyObject
+from pycatia3dx.measure._com_arrays import call_array_out_method_with_args
 
 
 class DrawingDimExtLine(AnyObject):
@@ -226,7 +227,7 @@ class DrawingDimExtLine(AnyObject):
         """
         return self.com_object.GetGap(i_index)
 
-    def get_geom_info(self, i_index: int, o_geom_infos: tuple) -> tuple:
+    def get_geom_info(self, i_index: int, o_geom_infos: tuple | None = None) -> tuple | None:
         """
         .. note::
 
@@ -251,8 +252,13 @@ class DrawingDimExtLine(AnyObject):
         :param tuple o_geom_infos:
         :return: None
         """
-        # todo: check this method, does it require system service?
-        return self.com_object.GetGeomInfo(i_index, o_geom_infos)
+        try:
+            direct = self.com_object.GetGeomInfo(i_index) if o_geom_infos is None else self.com_object.GetGeomInfo(i_index, o_geom_infos)
+            if isinstance(direct, (tuple, list)):
+                return tuple(direct)
+        except Exception:
+            pass
+        return call_array_out_method_with_args(self, "GetGeomInfo", 6, i_index)
 
     def get_interrupt(self, i_index: int) -> int:
         """

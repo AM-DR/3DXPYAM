@@ -110,7 +110,7 @@ class Partition(SurfaceBasedShape):
         :param Reference value:
         """
 
-        self.com_object.Volume = value
+        self.com_object.Volume = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Partition(name="{self.name}")'

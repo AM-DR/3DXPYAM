@@ -62,7 +62,7 @@ class RemoveFace(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.KeepFace = value
+        self.com_object.KeepFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def keep_faces(self) -> References:
@@ -118,7 +118,7 @@ class RemoveFace(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.RemoveFace = value
+        self.com_object.RemoveFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def remove_faces(self) -> References:

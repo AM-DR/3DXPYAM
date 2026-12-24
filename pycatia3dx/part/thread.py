@@ -120,7 +120,7 @@ class Thread(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.LateralFaceElement = value
+        self.com_object.LateralFaceElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def limit_face_element(self) -> Reference:
@@ -143,7 +143,7 @@ class Thread(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.LimitFaceElement = value
+        self.com_object.LimitFaceElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def pitch(self) -> float:

@@ -77,7 +77,7 @@ class HybridShapeCylinder(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction(self) -> HybridShapeDirection:
@@ -107,7 +107,7 @@ class HybridShapeCylinder(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def length1(self) -> Length:
@@ -138,7 +138,7 @@ class HybridShapeCylinder(HybridShape):
         :param Length value:
         """
 
-        self.com_object.Length1 = value
+        self.com_object.Length1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def length2(self) -> Length:
@@ -169,7 +169,7 @@ class HybridShapeCylinder(HybridShape):
         :param Length value:
         """
 
-        self.com_object.Length2 = value
+        self.com_object.Length2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation(self) -> bool:
@@ -227,7 +227,7 @@ class HybridShapeCylinder(HybridShape):
         :param Length value:
         """
 
-        self.com_object.Radius = value
+        self.com_object.Radius = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def symmetrical_extension(self) -> bool:

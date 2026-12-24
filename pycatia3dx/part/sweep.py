@@ -111,7 +111,7 @@ class Sweep(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.CenterCurveElement = value
+        self.com_object.CenterCurveElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def is_thin(self) -> bool:
@@ -325,7 +325,7 @@ class Sweep(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.PullingDirElement = value
+        self.com_object.PullingDirElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def reference_surface_element(self) -> Reference:
@@ -348,7 +348,7 @@ class Sweep(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.ReferenceSurfaceElement = value
+        self.com_object.ReferenceSurfaceElement = value.com_object if hasattr(value, "com_object") else value
 
     def set_keep_angle_option(self) -> None:
         """

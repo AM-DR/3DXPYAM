@@ -285,7 +285,7 @@ class Part(AnyObject):
         :param Body value:
         """
 
-        self.com_object.MainBody = value
+        self.com_object.MainBody = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ordered_geometrical_sets(self) -> OrderedGeometricalSets:

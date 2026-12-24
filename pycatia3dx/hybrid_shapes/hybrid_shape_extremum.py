@@ -67,7 +67,7 @@ class HybridShapeExtremum(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction2(self) -> HybridShapeDirection:
@@ -89,7 +89,7 @@ class HybridShapeExtremum(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction2 = value
+        self.com_object.Direction2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction3(self) -> HybridShapeDirection:
@@ -111,7 +111,7 @@ class HybridShapeExtremum(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction3 = value
+        self.com_object.Direction3 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def extremum_type(self) -> int:
@@ -202,7 +202,7 @@ class HybridShapeExtremum(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ReferenceElement = value
+        self.com_object.ReferenceElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeExtremum(name="{self.name}")'

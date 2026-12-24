@@ -68,7 +68,7 @@ class Camera3D(Camera):
         :param ViewPoint3D value:
         """
 
-        self.com_object.ViewPoint3D = value
+        self.com_object.ViewPoint3D = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Camera3D(name="{self.name}")'

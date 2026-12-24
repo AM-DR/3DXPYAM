@@ -89,7 +89,7 @@ class HybridShapeAffinity(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.AxisFirstDirection = value
+        self.com_object.AxisFirstDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def axis_origin(self) -> Reference:
@@ -120,7 +120,7 @@ class HybridShapeAffinity(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.AxisOrigin = value
+        self.com_object.AxisOrigin = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def axis_plane(self) -> Reference:
@@ -153,7 +153,7 @@ class HybridShapeAffinity(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.AxisPlane = value
+        self.com_object.AxisPlane = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def creation_mode(self) -> bool:
@@ -216,7 +216,7 @@ class HybridShapeAffinity(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToTransform = value
+        self.com_object.ElemToTransform = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def volume_result(self) -> bool:

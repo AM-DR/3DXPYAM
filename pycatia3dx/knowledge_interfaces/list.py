@@ -8,14 +8,11 @@
         
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Iterator
+from typing import Iterator
 
 from pycatia3dx.system.any_object import AnyObject
 from pycatia3dx.system.collection import Collection
 from pycatia3dx.types.general import CATVariant
-
-if TYPE_CHECKING:
-    from pycatia3dx.knowledge_interfaces.list_parameter import ListParameter
 
 
 class List(Collection):
@@ -39,11 +36,10 @@ class List(Collection):
     """
 
     def __init__(self, com_object):
-        from pycatia3dx.knowledge_interfaces.list_parameter import ListParameter
-        super().__init__(com_object, child_object=ListParameter)
+        super().__init__(com_object, child_object=AnyObject)
         self.com_object = com_object
 
-    def add(self, i_item_value: AnyObject) -> ListParameter:
+    def add(self, i_item_value: AnyObject) -> None:
         """
         .. note::
 
@@ -60,12 +56,13 @@ class List(Collection):
                         iItemValue
                             vqlue added
 
-        :param ListParameter i_item_value:
+        :param AnyObject i_item_value:
         :return: None
         """
-        return ListParameter(self.com_object.Add(i_item_value.com_object))
+        raw_value = i_item_value.com_object if hasattr(i_item_value, "com_object") else i_item_value
+        return self.com_object.Add(raw_value)
 
-    def item(self, i_index: CATVariant) -> ListParameter:
+    def item(self, i_index: CATVariant) -> AnyObject:
         """
         .. note::
 
@@ -94,9 +91,9 @@ class List(Collection):
                          Set lastFeature = Features.Item(Features.Count)
 
         :param CATVariant i_index:
-        :return: ListParameter
+        :return: AnyObject
         """
-        return ListParameter(self.com_object.Item(i_index))
+        return AnyObject(self.com_object.Item(i_index))
 
     def remove(self, i_index: CATVariant) -> None:
         """
@@ -175,15 +172,15 @@ class List(Collection):
         """
         return self.com_object.Replace(i_index, i_item_value.com_object)
 
-    def __getitem__(self, n: int) -> ListParameter:
+    def __getitem__(self, n: int) -> AnyObject:
         if (n + 1) > self.count:
             raise StopIteration
 
-        return ListParameter(self.com_object.Item(n + 1))
+        return AnyObject(self.com_object.Item(n + 1))
 
-    def __iter__(self) -> Iterator[ListParameter]:
+    def __iter__(self) -> Iterator[AnyObject]:
         for i in range(self.count):
-            yield ListParameter(self.com_object.Item(i + 1))
+            yield AnyObject(self.com_object.Item(i + 1))
 
     def __repr__(self):
         return f'List(name="{self.name}")'

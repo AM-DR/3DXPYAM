@@ -66,7 +66,7 @@ class HybridShapeBoundary(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.From = value
+        self.com_object.From = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def from_orientation(self) -> int:
@@ -120,7 +120,7 @@ class HybridShapeBoundary(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.InitialElement = value
+        self.com_object.InitialElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def propagation(self) -> int:
@@ -180,7 +180,7 @@ class HybridShapeBoundary(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def to(self) -> Reference:
@@ -202,7 +202,7 @@ class HybridShapeBoundary(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.To = value
+        self.com_object.To = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def to_orientation(self) -> int:

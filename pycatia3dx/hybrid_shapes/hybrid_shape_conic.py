@@ -129,7 +129,7 @@ class HybridShapeConic(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.EndPoint = value
+        self.com_object.EndPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_tangent(self) -> HybridShapeDirection:
@@ -159,7 +159,7 @@ class HybridShapeConic(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.EndTangent = value
+        self.com_object.EndTangent = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def start_point(self) -> Reference:
@@ -190,7 +190,7 @@ class HybridShapeConic(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.StartPoint = value
+        self.com_object.StartPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def start_tangent(self) -> HybridShapeDirection:
@@ -221,7 +221,7 @@ class HybridShapeConic(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.StartTangent = value
+        self.com_object.StartTangent = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support_plane(self) -> Reference:
@@ -252,7 +252,7 @@ class HybridShapeConic(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SupportPlane = value
+        self.com_object.SupportPlane = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def tangent_int_point(self) -> Reference:
@@ -282,7 +282,7 @@ class HybridShapeConic(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.TangentIntPoint = value
+        self.com_object.TangentIntPoint = value.com_object if hasattr(value, "com_object") else value
 
     def get_end_tangent_direction_flag(self, o_orientation: int) -> None:
         """

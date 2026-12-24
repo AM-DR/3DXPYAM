@@ -142,7 +142,7 @@ class HybridShapeCorner(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def discrimination_index(self) -> int:
@@ -210,7 +210,7 @@ class HybridShapeCorner(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstElem = value
+        self.com_object.FirstElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_orientation(self) -> int:
@@ -370,7 +370,7 @@ class HybridShapeCorner(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondElem = value
+        self.com_object.SecondElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_orientation(self) -> int:
@@ -475,7 +475,7 @@ class HybridShapeCorner(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def trim(self) -> bool:

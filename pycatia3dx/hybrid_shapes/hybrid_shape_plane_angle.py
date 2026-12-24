@@ -109,7 +109,7 @@ class HybridShapePlaneAngle(Plane):
         :param Reference value:
         """
 
-        self.com_object.Plane = value
+        self.com_object.Plane = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def projection_mode(self) -> bool:
@@ -158,7 +158,7 @@ class HybridShapePlaneAngle(Plane):
         :param Reference value:
         """
 
-        self.com_object.RevolAxis = value
+        self.com_object.RevolAxis = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlaneAngle(name="{self.name}")'

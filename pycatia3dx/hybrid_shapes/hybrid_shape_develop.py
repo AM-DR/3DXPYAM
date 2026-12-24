@@ -135,7 +135,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.PlaneAxisDirection = value
+        self.com_object.PlaneAxisDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def plane_axis_origin(self) -> Reference:
@@ -159,7 +159,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.PlaneAxisOrigin = value
+        self.com_object.PlaneAxisOrigin = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def point_on_support(self) -> Reference:
@@ -183,7 +183,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.PointOnSupport = value
+        self.com_object.PointOnSupport = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def positioned_wire(self) -> Reference:
@@ -207,7 +207,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.PositionedWire = value
+        self.com_object.PositionedWire = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -231,7 +231,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def wire_to_develop(self) -> Reference:
@@ -255,7 +255,7 @@ class HybridShapeDevelop(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.WireToDevelop = value
+        self.com_object.WireToDevelop = value.com_object if hasattr(value, "com_object") else value
 
     def get_plane_axis_angle(self) -> Angle:
         """

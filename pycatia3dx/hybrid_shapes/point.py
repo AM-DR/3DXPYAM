@@ -9,6 +9,7 @@
 """
 
 from pycatia3dx.mmr_automation_interfaces.hybrid_shape import HybridShape
+from pycatia3dx.measure._com_arrays import call_array_in_method
 
 
 class Point(HybridShape):
@@ -62,7 +63,7 @@ class Point(HybridShape):
         vba_function_name = 'get_coordinates'
         vba_code = """
         Public Function get_coordinates(point)
-            Dim oCoordinates (2)
+            Dim oCoordinates(2)
             point.GetCoordinates oCoordinates
             get_coordinates = oCoordinates
         End Function
@@ -102,7 +103,13 @@ class Point(HybridShape):
         :param tuple o_coordinates:
         :return: None
         """
-        return self.com_object.SetCoordinates(o_coordinates)
+        vals = tuple(float(v) for v in o_coordinates)
+        try:
+            self.com_object.SetCoordinates(vals)
+            return None
+        except Exception:
+            call_array_in_method(self, "SetCoordinates", vals, cast_float=True)
+            return None
 
     def __repr__(self):
         return f'Point(name="{self.name}")'

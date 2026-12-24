@@ -110,7 +110,7 @@ class HybridShapeCircleTritangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Curve1 = value
+        self.com_object.Curve1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def curve2(self) -> Reference:
@@ -141,7 +141,7 @@ class HybridShapeCircleTritangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Curve2 = value
+        self.com_object.Curve2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def curve3(self) -> Reference:
@@ -173,7 +173,7 @@ class HybridShapeCircleTritangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Curve3 = value
+        self.com_object.Curve3 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def discrimination_index(self) -> int:
@@ -348,7 +348,7 @@ class HybridShapeCircleTritangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def tangent_orientation1(self) -> int:

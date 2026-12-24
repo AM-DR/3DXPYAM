@@ -79,7 +79,7 @@ class HybridShapePointCoord(Point):
         :param Reference value:
         """
 
-        self.com_object.PtRef = value
+        self.com_object.PtRef = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ref_axis_system(self) -> Reference:
@@ -116,7 +116,7 @@ class HybridShapePointCoord(Point):
         :param Reference value:
         """
 
-        self.com_object.RefAxisSystem = value
+        self.com_object.RefAxisSystem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def x(self) -> Length:

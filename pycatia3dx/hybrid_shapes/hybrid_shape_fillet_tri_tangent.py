@@ -68,7 +68,7 @@ class HybridShapeFilletTriTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstElem = value
+        self.com_object.FirstElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_orientation(self) -> int:
@@ -115,7 +115,7 @@ class HybridShapeFilletTriTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.RemoveElem = value
+        self.com_object.RemoveElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def remove_orientation(self) -> int:
@@ -199,7 +199,7 @@ class HybridShapeFilletTriTangent(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondElem = value
+        self.com_object.SecondElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_orientation(self) -> int:

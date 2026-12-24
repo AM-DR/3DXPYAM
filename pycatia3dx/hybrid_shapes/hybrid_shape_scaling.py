@@ -83,7 +83,7 @@ class HybridShapeScaling(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def creation_mode(self) -> bool:
@@ -145,7 +145,7 @@ class HybridShapeScaling(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToScale = value
+        self.com_object.ElemToScale = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ratio(self) -> RealParam:

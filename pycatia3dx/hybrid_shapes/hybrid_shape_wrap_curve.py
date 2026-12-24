@@ -139,7 +139,7 @@ class HybridShapeWrapCurve(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Surface = value
+        self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
     def get_curves(self, i_position: int, o_reference_curve: Reference, o_target_curve: Reference) -> None:
         """

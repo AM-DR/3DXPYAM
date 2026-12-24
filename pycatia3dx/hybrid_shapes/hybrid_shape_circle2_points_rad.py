@@ -170,7 +170,7 @@ class HybridShapeCircle2PointsRad(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Pt1 = value
+        self.com_object.Pt1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def pt2(self) -> Reference:
@@ -199,7 +199,7 @@ class HybridShapeCircle2PointsRad(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Pt2 = value
+        self.com_object.Pt2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def radius(self) -> Length:
@@ -256,7 +256,7 @@ class HybridShapeCircle2PointsRad(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def is_geodesic(self) -> bool:
         """

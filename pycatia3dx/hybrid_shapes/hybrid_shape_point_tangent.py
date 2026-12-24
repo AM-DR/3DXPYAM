@@ -79,7 +79,7 @@ class HybridShapePointTangent(Point):
         :param Reference value:
         """
 
-        self.com_object.Curve = value
+        self.com_object.Curve = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction(self) -> HybridShapeDirection:
@@ -109,7 +109,7 @@ class HybridShapePointTangent(Point):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePointTangent(name="{self.name}")'

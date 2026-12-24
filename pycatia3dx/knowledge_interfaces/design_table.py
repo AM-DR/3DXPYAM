@@ -162,7 +162,7 @@ class DesignTable(Relation):
         :param AnyObject value:
         """
 
-        self.com_object.SheetRepRef = value
+        self.com_object.SheetRepRef = value.com_object if hasattr(value, "com_object") else value
 
     def add_association(self, i_parameter: Parameter, i_sheet_column: str) -> None:
         """

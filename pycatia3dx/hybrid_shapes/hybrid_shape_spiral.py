@@ -74,7 +74,7 @@ class HybridShapeSpiral(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def center_point(self) -> Reference:
@@ -96,7 +96,7 @@ class HybridShapeSpiral(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.CenterPoint = value
+        self.com_object.CenterPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def clockwise_revolution(self) -> bool:
@@ -142,7 +142,7 @@ class HybridShapeSpiral(HybridShape):
         :param Angle value:
         """
 
-        self.com_object.EndingAngle = value
+        self.com_object.EndingAngle = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ending_radius(self) -> Length:
@@ -164,7 +164,7 @@ class HybridShapeSpiral(HybridShape):
         :param Length value:
         """
 
-        self.com_object.EndingRadius = value
+        self.com_object.EndingRadius = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def invert_axis(self) -> bool:
@@ -211,7 +211,7 @@ class HybridShapeSpiral(HybridShape):
         :param Length value:
         """
 
-        self.com_object.Pitch = value
+        self.com_object.Pitch = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def revol_number(self) -> RealParam:
@@ -233,7 +233,7 @@ class HybridShapeSpiral(HybridShape):
         :param RealParam value:
         """
 
-        self.com_object.RevolNumber = value
+        self.com_object.RevolNumber = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def starting_radius(self) -> Length:
@@ -255,7 +255,7 @@ class HybridShapeSpiral(HybridShape):
         :param Length value:
         """
 
-        self.com_object.StartingRadius = value
+        self.com_object.StartingRadius = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def support(self) -> Reference:
@@ -277,7 +277,7 @@ class HybridShapeSpiral(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def type(self) -> int:

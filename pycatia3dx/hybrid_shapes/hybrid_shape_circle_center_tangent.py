@@ -112,7 +112,7 @@ class HybridShapeCircleCenterTangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.CenterElem = value
+        self.com_object.CenterElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def diameter(self) -> Length:
@@ -320,7 +320,7 @@ class HybridShapeCircleCenterTangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def tangent_curve(self) -> Reference:
@@ -349,7 +349,7 @@ class HybridShapeCircleCenterTangent(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.TangentCurve = value
+        self.com_object.TangentCurve = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def tangent_orientation1(self) -> int:

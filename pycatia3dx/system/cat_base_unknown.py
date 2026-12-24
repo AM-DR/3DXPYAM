@@ -37,4 +37,5 @@ class CATBaseUnknown(IDispatch):
         self.com_object = com_object
 
     def __repr__(self):
-        return f'CatBaseUnknown(name="{self.name}")'
+        name = getattr(self, "name", None)
+        return f'CatBaseUnknown(name="{name}")' if name is not None else 'CatBaseUnknown()'

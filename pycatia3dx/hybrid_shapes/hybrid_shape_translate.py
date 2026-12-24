@@ -146,7 +146,7 @@ class HybridShapeTranslate(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def distance(self) -> Length:
@@ -218,7 +218,7 @@ class HybridShapeTranslate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToTranslate = value
+        self.com_object.ElemToTranslate = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_point(self) -> Reference:
@@ -240,7 +240,7 @@ class HybridShapeTranslate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstPoint = value
+        self.com_object.FirstPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ref_axis_system(self) -> Reference:
@@ -274,7 +274,7 @@ class HybridShapeTranslate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.RefAxisSystem = value
+        self.com_object.RefAxisSystem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_point(self) -> Reference:
@@ -296,7 +296,7 @@ class HybridShapeTranslate(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondPoint = value
+        self.com_object.SecondPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def vector_type(self) -> int:

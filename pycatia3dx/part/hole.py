@@ -610,7 +610,7 @@ class Hole(SketchBasedShape):
         vba_function_name = 'get_direction'
         vba_code = """
         Public Function get_direction(hole)
-            Dim ioDirection (2)
+            Dim ioDirection(2)
             hole.GetDirection ioDirection
             get_direction = ioDirection
         End Function
@@ -653,7 +653,7 @@ class Hole(SketchBasedShape):
         vba_function_name = 'get_origin'
         vba_code = """
         Public Function get_origin(hole)
-            Dim ioOrigin (2)
+            Dim ioOrigin(2)
             hole.GetOrigin ioOrigin
             get_origin = ioOrigin
         End Function

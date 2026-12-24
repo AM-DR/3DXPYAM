@@ -70,7 +70,7 @@ class HybridShapePlane2Lines(Plane):
         :param Reference value:
         """
 
-        self.com_object.First = value
+        self.com_object.First = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def forbid_non_coplanar_lines(self) -> bool:
@@ -127,7 +127,7 @@ class HybridShapePlane2Lines(Plane):
         :param Reference value:
         """
 
-        self.com_object.Second = value
+        self.com_object.Second = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlane2Lines(name="{self.name}")'

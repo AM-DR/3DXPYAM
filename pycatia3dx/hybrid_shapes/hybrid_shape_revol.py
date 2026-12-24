@@ -76,7 +76,7 @@ class HybridShapeRevol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def begin_angle(self) -> Angle:
@@ -293,7 +293,7 @@ class HybridShapeRevol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstUptoElement = value
+        self.com_object.FirstUptoElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation(self) -> bool:
@@ -354,7 +354,7 @@ class HybridShapeRevol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Profil = value
+        self.com_object.Profil = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_limit_type(self) -> int:
@@ -423,7 +423,7 @@ class HybridShapeRevol(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondUptoElement = value
+        self.com_object.SecondUptoElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeRevol(name="{self.name}")'

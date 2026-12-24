@@ -99,7 +99,7 @@ class AutoFillet(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.FacesToFillets = value
+        self.com_object.FacesToFillets = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def fillet_radius(self) -> Length:
@@ -140,7 +140,7 @@ class AutoFillet(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.FunctionalFace = value
+        self.com_object.FunctionalFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def functional_faces(self) -> References:
@@ -192,7 +192,7 @@ class AutoFillet(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.PartingElement = value
+        self.com_object.PartingElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def round_radius(self) -> Length:
@@ -263,7 +263,7 @@ class AutoFillet(DressUpShape):
         :param False value:
         """
 
-        self.com_object.SliversAndCrack = value
+        self.com_object.SliversAndCrack = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def slivers_and_cracks(self) -> References:
@@ -314,7 +314,7 @@ class AutoFillet(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.SupportSurface = value
+        self.com_object.SupportSurface = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'AutoFillet(name="{self.name}")'

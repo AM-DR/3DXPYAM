@@ -113,7 +113,7 @@ class InstanceFactory(Factory):
         :return: str
         """
 
-        return self.com_object.InstantationMode
+        return self.com_object.InstantiationMode
 
     @instantiation_mode.setter
     def instantiation_mode(self, value: str):

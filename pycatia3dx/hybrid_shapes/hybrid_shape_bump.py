@@ -56,7 +56,7 @@ class HybridShapeBump(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.BodyToBump = value
+        self.com_object.BodyToBump = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def center_tension(self) -> RealParam:
@@ -78,7 +78,7 @@ class HybridShapeBump(HybridShape):
         :param RealParam value:
         """
 
-        self.com_object.CenterTension = value
+        self.com_object.CenterTension = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def continuity_type(self) -> int:
@@ -127,7 +127,7 @@ class HybridShapeBump(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.DeformationCenter = value
+        self.com_object.DeformationCenter = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def deformation_dir(self) -> Reference:
@@ -149,7 +149,7 @@ class HybridShapeBump(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.DeformationDir = value
+        self.com_object.DeformationDir = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def deformation_dist(self) -> Length:
@@ -175,7 +175,7 @@ class HybridShapeBump(HybridShape):
         :param Length value:
         """
 
-        self.com_object.DeformationDist = value
+        self.com_object.DeformationDist = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def deformation_dist_value(self) -> float:
@@ -221,7 +221,7 @@ class HybridShapeBump(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.LimitCurve = value
+        self.com_object.LimitCurve = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def projection_dir(self) -> Reference:
@@ -243,7 +243,7 @@ class HybridShapeBump(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ProjectionDir = value
+        self.com_object.ProjectionDir = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeBump(name="{self.name}")'

@@ -153,7 +153,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstAngleLaw = value
+        self.com_object.FirstAngleLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_angle_law_inversion(self) -> int:
@@ -197,7 +197,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstGuideCrv = value
+        self.com_object.FirstGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def guide_deviation(self) -> Length:
@@ -302,7 +302,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.RadiusLaw = value
+        self.com_object.RadiusLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def radius_law_inversion(self) -> int:
@@ -368,7 +368,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Reference = value
+        self.com_object.Reference = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_angle_law(self) -> Reference:
@@ -390,7 +390,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondAngleLaw = value
+        self.com_object.SecondAngleLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_angle_law_inversion(self) -> int:
@@ -434,7 +434,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondGuideCrv = value
+        self.com_object.SecondGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def smooth_activity(self) -> bool:
@@ -495,7 +495,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def third_guide_crv(self) -> Reference:
@@ -517,7 +517,7 @@ class HybridShapeSweepCircle(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.ThirdGuideCrv = value
+        self.com_object.ThirdGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def trim_option(self) -> int:

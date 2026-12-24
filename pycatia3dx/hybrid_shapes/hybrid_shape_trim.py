@@ -129,7 +129,7 @@ class HybridShapeTrim(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstElem = value
+        self.com_object.FirstElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_orientation(self) -> int:
@@ -316,7 +316,7 @@ class HybridShapeTrim(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondElem = value
+        self.com_object.SecondElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_orientation(self) -> int:
@@ -437,7 +437,7 @@ class HybridShapeTrim(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def add_element_to_keep(self, i_element: Reference) -> None:
         """

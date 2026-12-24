@@ -80,7 +80,7 @@ class HybridShapeLoft(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.AreaLaw = value
+        self.com_object.AreaLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def area_law_tolerance(self) -> float:

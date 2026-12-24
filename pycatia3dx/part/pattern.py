@@ -70,7 +70,7 @@ class Pattern(TransformationShape):
         :param AnyObject value:
         """
 
-        self.com_object.ItemToCopy = value
+        self.com_object.ItemToCopy = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def rotation_angle(self) -> Angle:

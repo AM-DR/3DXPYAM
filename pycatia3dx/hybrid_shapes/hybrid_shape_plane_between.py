@@ -63,7 +63,7 @@ class HybridShapePlaneBetween(Plane):
         :param Reference value:
         """
 
-        self.com_object.FirstElement = value
+        self.com_object.FirstElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation(self) -> int:
@@ -145,7 +145,7 @@ class HybridShapePlaneBetween(Plane):
         :param Reference value:
         """
 
-        self.com_object.SecondElement = value
+        self.com_object.SecondElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlaneBetween(name="{self.name}")'

@@ -118,7 +118,7 @@ class Draft(DressUpShape):
         :param Reference value:
         """
 
-        self.com_object.PartingElement = value
+        self.com_object.PartingElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Draft(name="{self.name}")'

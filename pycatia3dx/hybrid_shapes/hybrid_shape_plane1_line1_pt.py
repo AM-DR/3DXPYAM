@@ -67,7 +67,7 @@ class HybridShapePlane1Line1Pt(Plane):
         :param Reference value:
         """
 
-        self.com_object.Line = value
+        self.com_object.Line = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def point(self) -> Reference:
@@ -99,7 +99,7 @@ class HybridShapePlane1Line1Pt(Plane):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePlane1Line1Pt(name="{self.name}")'

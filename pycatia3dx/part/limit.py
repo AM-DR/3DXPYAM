@@ -97,7 +97,7 @@ class Limit(AnyObject):
         :param Reference value:
         """
 
-        self.com_object.LimitingElement = value
+        self.com_object.LimitingElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'Limit(name="{self.name}")'

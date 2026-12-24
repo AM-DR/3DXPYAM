@@ -68,7 +68,7 @@ class HybridShapeNear(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.MultipleSolution = value
+        self.com_object.MultipleSolution = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def reference_element(self) -> Reference:
@@ -104,7 +104,7 @@ class HybridShapeNear(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ReferenceElement = value
+        self.com_object.ReferenceElement = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapeNear(name="{self.name}")'

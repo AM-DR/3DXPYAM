@@ -78,7 +78,7 @@ class HybridShapeDirection(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Object = value
+        self.com_object.Object = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ref_axis_system(self) -> Reference:
@@ -112,7 +112,7 @@ class HybridShapeDirection(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.RefAxisSystem = value
+        self.com_object.RefAxisSystem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def type(self) -> int:

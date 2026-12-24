@@ -71,7 +71,7 @@ class PrintArea(AnyObject):
         self.com_object.ActivationState = value
 
     @property
-    def area_height(self) -> bool:
+    def area_height(self) -> float:
         """
         .. note::
 
@@ -91,21 +91,28 @@ class PrintArea(AnyObject):
                         S_OK
                         E_FAIL
 
-        :return: bool
+        :return: float
         """
 
-        return self.com_object.AreaHeight
+        try:
+            return self.com_object.AreaHeigth
+        except AttributeError:
+            return self.com_object.AreaHeight
 
     @area_height.setter
-    def area_height(self, value: bool):
+    def area_height(self, value: float):
         """
-        :param bool value:
+        :param float value:
         """
 
-        self.com_object.AreaHeight = value
+        try:
+            _ = self.com_object.AreaHeigth
+            self.com_object.AreaHeigth = value
+        except AttributeError:
+            self.com_object.AreaHeight = value
 
     @property
-    def area_low_x(self) -> bool:
+    def area_low_x(self) -> float:
         """
         .. note::
 
@@ -124,21 +131,21 @@ class PrintArea(AnyObject):
                         S_OK
                         E_FAIL
 
-        :return: bool
+        :return: float
         """
 
         return self.com_object.AreaLowX
 
     @area_low_x.setter
-    def area_low_x(self, value: bool):
+    def area_low_x(self, value: float):
         """
-        :param bool value:
+        :param float value:
         """
 
         self.com_object.AreaLowX = value
 
     @property
-    def area_low_y(self) -> bool:
+    def area_low_y(self) -> float:
         """
         .. note::
 
@@ -157,21 +164,21 @@ class PrintArea(AnyObject):
                         S_OK
                         E_FAIL
 
-        :return: bool
+        :return: float
         """
 
         return self.com_object.AreaLowY
 
     @area_low_y.setter
-    def area_low_y(self, value: bool):
+    def area_low_y(self, value: float):
         """
-        :param bool value:
+        :param float value:
         """
 
         self.com_object.AreaLowY = value
 
     @property
-    def area_width(self) -> bool:
+    def area_width(self) -> float:
         """
         .. note::
 
@@ -191,15 +198,15 @@ class PrintArea(AnyObject):
                         S_OK
                         E_FAIL
 
-        :return: bool
+        :return: float
         """
 
         return self.com_object.AreaWidth
 
     @area_width.setter
-    def area_width(self, value: bool):
+    def area_width(self, value: float):
         """
-        :param bool value:
+        :param float value:
         """
 
         self.com_object.AreaWidth = value

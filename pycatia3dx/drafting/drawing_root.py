@@ -73,7 +73,7 @@ class DrawingRoot(AnyObject):
         :param DrawingSheet value:
         """
 
-        self.com_object.ActiveSheet = value
+        self.com_object.ActiveSheet = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def parameters(self) -> Parameters:

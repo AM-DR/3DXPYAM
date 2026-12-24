@@ -79,7 +79,7 @@ class HybridShapeCircleCtrRad(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def diameter(self) -> Length:
@@ -168,7 +168,7 @@ class HybridShapeCircleCtrRad(HybridShapeCircle):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.FirstDirection = value
+        self.com_object.FirstDirection = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def radius(self) -> Length:
@@ -219,7 +219,7 @@ class HybridShapeCircleCtrRad(HybridShapeCircle):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def get_second_direction(self, o_dir_x: float, o_dir_y: float, o_dir_z: float) -> None:
         """

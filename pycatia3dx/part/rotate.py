@@ -119,7 +119,7 @@ class Rotate(Shape):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def hybrid_shape(self) -> HybridShape:

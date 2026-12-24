@@ -174,7 +174,7 @@ class Window(AnyObject):
         :param PageSetup value:
         """
 
-        self.com_object.PageSetup = value
+        self.com_object.PageSetup = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def top(self) -> int:

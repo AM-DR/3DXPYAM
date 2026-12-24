@@ -72,7 +72,7 @@ class HybridShapePointCenter(Point):
         :param Reference value:
         """
 
-        self.com_object.Element = value
+        self.com_object.Element = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'HybridShapePointCenter(name="{self.name}")'

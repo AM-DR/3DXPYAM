@@ -144,7 +144,7 @@ class HybridShapeExtrude(HybridShape):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_offset(self) -> Length:
@@ -211,7 +211,7 @@ class HybridShapeExtrude(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ExtrudedObject = value
+        self.com_object.ExtrudedObject = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_limit_type(self) -> int:
@@ -280,7 +280,7 @@ class HybridShapeExtrude(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.FirstUptoElement = value
+        self.com_object.FirstUptoElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def orientation(self) -> bool:
@@ -374,7 +374,7 @@ class HybridShapeExtrude(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.SecondUptoElement = value
+        self.com_object.SecondUptoElement = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def symmetrical_extension(self) -> bool:

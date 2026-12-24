@@ -129,7 +129,7 @@ class HybridShapeSplit(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.CuttingElem = value
+        self.com_object.CuttingElem = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem_to_cut(self) -> Reference:
@@ -158,7 +158,7 @@ class HybridShapeSplit(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.ElemToCut = value
+        self.com_object.ElemToCut = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def extrapolation_type(self) -> int:
@@ -298,7 +298,7 @@ class HybridShapeSplit(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def volume_result(self) -> int:

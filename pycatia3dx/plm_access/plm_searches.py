@@ -81,7 +81,7 @@ class PLMSearches(Collection):
         :param PLMSearch value:
         """
 
-        self.com_object.Current = value
+        self.com_object.Current = value.com_object if hasattr(value, "com_object") else value
 
     def add(self) -> PLMSearch:
         """

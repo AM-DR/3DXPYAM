@@ -63,7 +63,7 @@ class UserPattern(Pattern):
         :param AnyObject value:
         """
 
-        self.com_object.AnchorPoint = value
+        self.com_object.AnchorPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def feature_to_locate_positions(self) -> AnyObject:

@@ -86,7 +86,7 @@ class HybridShapePointOnCurve(Point):
         :param Reference value:
         """
 
-        self.com_object.Curve = value
+        self.com_object.Curve = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def direction(self) -> HybridShapeDirection:
@@ -116,7 +116,7 @@ class HybridShapePointOnCurve(Point):
         :param HybridShapeDirection value:
         """
 
-        self.com_object.Direction = value
+        self.com_object.Direction = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def distance_type(self) -> int:
@@ -289,7 +289,7 @@ class HybridShapePointOnCurve(Point):
         :param Reference value:
         """
 
-        self.com_object.Point = value
+        self.com_object.Point = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def ratio(self) -> RealParam:

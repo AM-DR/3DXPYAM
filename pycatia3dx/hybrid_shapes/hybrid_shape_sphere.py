@@ -73,7 +73,7 @@ class HybridShapeSphere(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Axis = value
+        self.com_object.Axis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def begin_meridian_angle(self) -> Angle:
@@ -153,7 +153,7 @@ class HybridShapeSphere(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Center = value
+        self.com_object.Center = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_meridian_angle(self) -> Angle:
@@ -206,7 +206,7 @@ class HybridShapeSphere(HybridShape):
         return Angle(self.com_object.EndParallelAngle)
 
     @property
-    def limitation(self) -> bool:
+    def limitation(self) -> int:
         """
         .. note::
 
@@ -225,7 +225,7 @@ class HybridShapeSphere(HybridShape):
         return self.com_object.Limitation
 
     @limitation.setter
-    def limitation(self, value: bool):
+    def limitation(self, value: int):
         """
         :param bool value:
         """

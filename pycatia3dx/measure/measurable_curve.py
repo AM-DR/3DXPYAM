@@ -122,7 +122,6 @@ class MeasurableCurve(MeasurableInContext):
         vba_function_name = 'get_points'
         vba_code = """
         Public Function get_points(measurable_curve)
-            Dim ioStartPoint (2)
             Dim theStartPoint(2)
             Dim theMidPoint(2)
             Dim theEndPoint(2)

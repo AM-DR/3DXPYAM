@@ -193,7 +193,7 @@ class Revolution(SketchBasedShape):
         :param Reference value:
         """
 
-        self.com_object.RevoluteAxis = value
+        self.com_object.RevoluteAxis = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_angle(self) -> Angle:

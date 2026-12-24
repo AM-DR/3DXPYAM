@@ -42,7 +42,7 @@ class HybridShapeHealing(HybridShape):
         self.com_object = com_object
 
     @property
-    def canonic_free_mode(self) -> bool:
+    def canonic_free_mode(self) -> int:
         """
         .. note::
 
@@ -69,21 +69,21 @@ class HybridShapeHealing(HybridShape):
                                  HybShpHealing.CanonicFreeMode = HybShpHealMode
                                  HybShpHealCont = HybShpHealing.CanonicFreeMode
 
-        :return: bool
+        :return: int
         """
 
         return self.com_object.CanonicFreeMode
 
     @canonic_free_mode.setter
-    def canonic_free_mode(self, value: bool):
+    def canonic_free_mode(self, value: int):
         """
-        :param bool value:
+        :param int value:
         """
 
         self.com_object.CanonicFreeMode = value
 
     @property
-    def continuity(self) -> bool:
+    def continuity(self) -> int:
         """
         .. note::
 
@@ -106,15 +106,15 @@ class HybridShapeHealing(HybridShape):
                                  HybShpHealing.Continuity = HybShpHealCont
                                  HybShpHealCont = HybShpHealing.Continuity
 
-        :return: bool
+        :return: int
         """
 
         return self.com_object.Continuity
 
     @continuity.setter
-    def continuity(self, value: bool):
+    def continuity(self, value: int):
         """
-        :param bool value:
+        :param int value:
         """
 
         self.com_object.Continuity = value

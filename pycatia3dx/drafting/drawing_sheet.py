@@ -256,7 +256,7 @@ class DrawingSheet(AnyObject):
         self.com_object.Scale2 = value
 
     @property
-    def sheet_style(self) -> bool:
+    def sheet_style(self) -> str:
         """
         .. note::
 
@@ -283,15 +283,15 @@ class DrawingSheet(AnyObject):
                     See also:
                         DrawingService
 
-        :return: bool
+        :return: str
         """
 
         return self.com_object.SheetStyle
 
     @sheet_style.setter
-    def sheet_style(self, value: bool):
+    def sheet_style(self, value: str):
         """
-        :param bool value:
+        :param str value:
         """
 
         self.com_object.SheetStyle = value

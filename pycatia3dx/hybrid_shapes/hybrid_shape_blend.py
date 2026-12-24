@@ -236,7 +236,7 @@ class HybridShapeBlend(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     def get_border_mode(self, i_blend_limit: int) -> int:
         """

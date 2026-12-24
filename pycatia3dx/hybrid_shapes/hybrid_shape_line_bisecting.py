@@ -89,7 +89,7 @@ class HybridShapeLineBisecting(Line):
         :param Reference value:
         """
 
-        self.com_object.Elem1 = value
+        self.com_object.Elem1 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def elem2(self) -> Reference:
@@ -114,7 +114,7 @@ class HybridShapeLineBisecting(Line):
         :param Reference value:
         """
 
-        self.com_object.Elem2 = value
+        self.com_object.Elem2 = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def end_offset(self) -> Length:
@@ -177,7 +177,7 @@ class HybridShapeLineBisecting(Line):
         :param Reference value:
         """
 
-        self.com_object.RefPoint = value
+        self.com_object.RefPoint = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def solution_type(self) -> bool:
@@ -229,7 +229,7 @@ class HybridShapeLineBisecting(Line):
         :param Reference value:
         """
 
-        self.com_object.Support = value
+        self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
     def get_length_type(self) -> int:
         """

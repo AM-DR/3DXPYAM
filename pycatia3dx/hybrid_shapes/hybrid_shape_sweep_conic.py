@@ -87,7 +87,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FifthGuideCrv = value
+        self.com_object.FifthGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_guide_crv(self) -> Reference:
@@ -109,7 +109,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FirstGuideCrv = value
+        self.com_object.FirstGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def fourth_guide_crv(self) -> Reference:
@@ -131,7 +131,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.FourthGuideCrv = value
+        self.com_object.FourthGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def guide_deviation(self) -> Length:
@@ -218,7 +218,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.ParameterLaw = value
+        self.com_object.ParameterLaw = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def parameter_law_inversion(self) -> bool:
@@ -287,7 +287,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.SecondGuideCrv = value
+        self.com_object.SecondGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def smooth_activity(self) -> bool:
@@ -353,7 +353,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.Spine = value
+        self.com_object.Spine = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def third_guide_crv(self) -> Reference:
@@ -375,7 +375,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference value:
         """
 
-        self.com_object.ThirdGuideCrv = value
+        self.com_object.ThirdGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
     def get_longitudinal_relimiters(self, op_ia_elem1: Reference, op_ia_elem2: Reference) -> None:
         """

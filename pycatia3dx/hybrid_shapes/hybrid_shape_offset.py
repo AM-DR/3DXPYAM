@@ -91,7 +91,7 @@ class HybridShapeOffset(HybridShape):
         :param Length value:
         """
 
-        self.com_object.OffsetValue = value
+        self.com_object.OffsetValue = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def offseted_object(self) -> Reference:
@@ -114,7 +114,7 @@ class HybridShapeOffset(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.OffsetedObject = value
+        self.com_object.OffsetedObject = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def suppress_mode(self) -> bool:

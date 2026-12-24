@@ -71,7 +71,7 @@ class TritangentFillet(Fillet):
         :param Reference value:
         """
 
-        self.com_object.FaceToRemove = value
+        self.com_object.FaceToRemove = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def first_face(self) -> Reference:
@@ -104,7 +104,7 @@ class TritangentFillet(Fillet):
         :param Reference value:
         """
 
-        self.com_object.FirstFace = value
+        self.com_object.FirstFace = value.com_object if hasattr(value, "com_object") else value
 
     @property
     def second_face(self) -> Reference:
@@ -137,7 +137,7 @@ class TritangentFillet(Fillet):
         :param Reference value:
         """
 
-        self.com_object.SecondFace = value
+        self.com_object.SecondFace = value.com_object if hasattr(value, "com_object") else value
 
     def __repr__(self):
         return f'TritangentFillet(name="{self.name}")'

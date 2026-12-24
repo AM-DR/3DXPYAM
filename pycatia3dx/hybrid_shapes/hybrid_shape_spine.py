@@ -82,7 +82,7 @@ class HybridShapeSpine(HybridShape):
         :param Reference value:
         """
 
-        self.com_object.StartPoint = value
+        self.com_object.StartPoint = value.com_object if hasattr(value, "com_object") else value
 
     def add_guide(self, i_guide: Reference) -> None:
         """
