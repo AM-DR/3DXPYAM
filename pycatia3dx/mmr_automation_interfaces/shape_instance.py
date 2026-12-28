@@ -150,7 +150,10 @@ class ShapeInstance(Shape):
         :param str i_name:
         :return: AnyObject
         """
-        return self.com_object.GetInputData(i_name)
+        raw = self.com_object.GetInputData(i_name)
+        if raw is None or isinstance(raw, (int, float, str, bool, bytes, tuple, list)):
+            return raw
+        return AnyObject(raw)
 
     def get_input_data_from_position(self, i_position: int) -> AnyObject:
         """
@@ -180,7 +183,10 @@ class ShapeInstance(Shape):
         :param int i_position:
         :return: AnyObject
         """
-        return self.com_object.GetInputDataFromPosition(i_position)
+        raw = self.com_object.GetInputDataFromPosition(i_position)
+        if raw is None or isinstance(raw, (int, float, str, bool, bytes, tuple, list)):
+            return raw
+        return AnyObject(raw)
 
     def get_input_from_position(self, i_position: int) -> AnyObject:
         """

@@ -221,7 +221,7 @@ class HybridShapeCircleCtrRad(HybridShapeCircle):
 
         self.com_object.Support = value.com_object if hasattr(value, "com_object") else value
 
-    def get_second_direction(self, o_dir_x: float, o_dir_y: float, o_dir_z: float) -> None:
+    def get_second_direction(self, o_dir_x: float | None = None, o_dir_y: float | None = None, o_dir_z: float | None = None):
         """
         .. note::
 
@@ -245,7 +245,9 @@ class HybridShapeCircleCtrRad(HybridShapeCircle):
         :param float o_dir_z:
         :return: None
         """
-        return self.com_object.GetSecondDirection(o_dir_x, o_dir_y, o_dir_z)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetSecondDirection", 3, out_wrappers=(float, float, float))
 
     def is_geodesic(self) -> bool:
         """

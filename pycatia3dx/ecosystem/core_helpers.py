@@ -181,29 +181,44 @@ def resolve_command_title(
     return resolve_nls_message(app, catalog_name, message_key, default=default_title)
 
 
-def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = True) -> tuple[bool, Any | None]:
-    """
-    Ensure a ``PRDWorkshop`` workbench (such as ``PrsConfiguration``) is active so
-    product-structure commands can run without ``Unknown command`` popups.
+def _active_is_host_product(app: Any) -> bool:
+    """Return True if the active window is a Physical Product container (not a leaf 3DPart with direct 3DShapes)."""
+    try:
+        ed = app.active_editor
+        ps = PLMProductService(ed.get_service("PLMProductService").com_object)
+        vr = ps.root_occurrence.reference_root_occurrence_of
+        return _safe_int(vr.rep_instances.count, 1) == 0
+    except Exception:
+        return False
 
-    Returns ``(ok, temp_seed_window_or_None)``. Callers must close any returned
-    seed window untouched without saving in a ``finally`` block.
+
+def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = False) -> tuple[bool, Any | None]:
+    """
+    Ensure a ``PRDWorkshop`` workbench (such as ``PrsConfiguration``) is active on
+    an already-open **Physical Product** container (``rep_instances.count == 0``,
+    not a leaf ``3DPart``) so product-structure insertion commands succeed without
+    popups.
+
+    By default ``bootstrap_if_empty=False`` so ``3DXPYAM`` **never** searches the
+    PLM database or opens unrelated user assemblies behind the scenes.
+
+    Returns ``(ok, temp_seed_window_or_None)``.
     """
     win_cnt = _safe_window_count(app)
-    if win_cnt > 0 and _safe_workbench_id(app) in PRD_WORKBENCHES:
+    if win_cnt > 0 and _safe_workbench_id(app) in PRD_WORKBENCHES and _active_is_host_product(app):
         return True, None
 
-    # 1. Try activating or switching an already-open product window
+    # 1. Try activating or switching an already-open Physical Product window (skip leaf 3DParts)
     if win_cnt > 0:
         for i in range(1, win_cnt + 1):
             try:
                 w = app.windows.item(i)
                 w.activate()
                 time.sleep(0.25)
+                if not _active_is_host_product(app):
+                    continue
                 if _safe_workbench_id(app) in PRD_WORKBENCHES:
                     return True, None
-                ed = app.active_editor
-                _ = ed.get_service("PLMProductService")
                 for wb_target in ("PrsConfiguration", "Assembly"):
                     try:
                         app.start_workbench(wb_target)
@@ -215,19 +230,20 @@ def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = True)
             except Exception:
                 continue
 
-        for wb_target in ("PrsConfiguration", "Assembly"):
-            try:
-                app.start_workbench(wb_target)
-                time.sleep(0.35)
-                if _safe_workbench_id(app) in PRD_WORKBENCHES:
-                    return True, None
-            except Exception:
-                continue
+        if _active_is_host_product(app):
+            for wb_target in ("PrsConfiguration", "Assembly"):
+                try:
+                    app.start_workbench(wb_target)
+                    time.sleep(0.35)
+                    if _safe_workbench_id(app) in PRD_WORKBENCHES:
+                        return True, None
+                except Exception:
+                    continue
 
     if not bootstrap_if_empty or dx is None:
         return False, None
 
-    # 2. Cleanly bootstrap PrsConfiguration on an empty session via language-independent PLM search
+    # 2. Cleanly bootstrap PrsConfiguration on an empty/3DPart-only session via PLM search
     client = dx.client if hasattr(dx, "client") else dx
     if not hasattr(client, "search_plm") or not hasattr(client, "open_plm_object"):
         return False, None
@@ -238,45 +254,67 @@ def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = True)
     except Exception:
         pass
 
-    seed_ent = None
+    candidates: list[Any] = []
     try:
         found = client.search_plm(base_type="VPMReference", attributes={"V_Name": "*"})
     except Exception:
         found = []
 
     if found:
-        for ent in found:
+        # Prefer pure Physical Products (not 3DPart leaves) in PRIVATE / IN_WORK maturity
+        def _rank(ent: Any) -> tuple[int, int]:
+            disc = ""
+            mat = ""
             try:
-                mat = str(ent.com_object.GetAttributeValue("V_maturity") or "").upper()
-                if mat in ("PRIVATE", "IN_WORK"):
-                    seed_ent = ent
-                    break
-            except Exception:
-                continue
-        if seed_ent is None:
-            seed_ent = found[0]
-
-    if seed_ent is None:
-        return False, None
-
-    try:
-        client.open_plm_object(seed_ent)
-        time.sleep(0.5)
-        if _safe_workbench_id(app) not in PRD_WORKBENCHES:
-            try:
-                app.start_workbench("PrsConfiguration")
-                time.sleep(0.4)
+                disc = str(ent.com_object.GetAttributeValue("V_discipline") or "").lower()
             except Exception:
                 pass
-        if _safe_workbench_id(app) in PRD_WORKBENCHES:
+            try:
+                mat = str(ent.com_object.GetAttributeValue("V_maturity") or "").upper()
+            except Exception:
+                pass
+            is_leaf = 1 if "3dpart" in disc else 0
+            is_editable = 0 if mat in ("PRIVATE", "IN_WORK") else 1
+            return (is_leaf, is_editable)
+
+        candidates = sorted(list(found), key=_rank)
+
+    for seed_ent in candidates[:5]:
+        try:
+            client.open_plm_object(seed_ent)
+            time.sleep(0.5)
+            w_act = None
             try:
                 w_act = app.active_window
-                seed_win = w_act if str(w_act.name) not in prev_win_names else None
             except Exception:
-                seed_win = None
-            return True, seed_win
-    except Exception:
-        pass
+                w_act = None
+            seed_win = (
+                w_act
+                if (w_act is not None and str(w_act.name) not in prev_win_names)
+                else None
+            )
+            if not _active_is_host_product(app):
+                if seed_win is not None:
+                    try:
+                        seed_win.close()
+                    except Exception:
+                        pass
+                continue
+            if _safe_workbench_id(app) not in PRD_WORKBENCHES:
+                try:
+                    app.start_workbench("PrsConfiguration")
+                    time.sleep(0.4)
+                except Exception:
+                    pass
+            if _safe_workbench_id(app) in PRD_WORKBENCHES:
+                return True, seed_win
+            if seed_win is not None:
+                try:
+                    seed_win.close()
+                except Exception:
+                    pass
+        except Exception:
+            continue
 
     return False, None
 
@@ -396,8 +434,9 @@ def open_part_in_physical_product(
         except Exception:
             pass
 
-    # 3b. R2027x+ safe path: activate/bootstrap PrsConfiguration -> localized PLMCmdInsertNew3DPartCtx -> PLMOpenInNewWindow
-    ok_prd, seed_win = _ensure_prd_workbench(dx, app, bootstrap_if_empty=True)
+    # 3b. R2027x+ safe path: use an already-open Physical Product host -> localized PLMCmdInsertNew3DPartCtx -> PLMOpenInNewWindow
+    #     Never open unrelated user PLM assemblies automatically (bootstrap_if_empty=False).
+    ok_prd, seed_win = _ensure_prd_workbench(dx, app, bootstrap_if_empty=False)
     if ok_prd:
         host_win = None
         new_inst = None
@@ -461,9 +500,12 @@ def open_part_in_physical_product(
                 except Exception:
                     pass
 
-    # 4. Final language-independent fallback via PLMNewService (works even on an empty tenant)
+    # 4. Final language-independent fallback via PLMNewService (works even on an empty tenant).
+    #    On R2027x (release >= 429), never call PLMCreate("3DPart") which triggers a
+    #    modal "Licensing: Operation not authorized" dialog — only fall back to "3DShape".
     if dx is not None and hasattr(dx, "client"):
-        for plm_type in ("3DPart", "3DShape"):
+        plm_types = ("3DShape",) if rel >= 429 else ("3DPart", "3DShape")
+        for plm_type in plm_types:
             try:
                 ed_fb = dx.client.create_plm_entity(plm_type, name=name)
                 p_fb = extract_part_from_editor(ed_fb)
@@ -518,14 +560,15 @@ def create_physical_product(
         except Exception:
             pass
 
-    # 2. R2027x+ license-safe path: PrsConfiguration -> localized "Product" insert -> PLMOpenInNewWindow
+    # 2. R2027x+ license-safe path: use an already-open Physical Product host -> localized "Product" insert -> PLMOpenInNewWindow
+    #    Never search/open unrelated user PLM assemblies automatically (bootstrap_if_empty=False).
     cmd_product = resolve_command_title(
         app,
         "PRDCmdWorkshop",
         "PRDCmdWorkshop.PLMCmdInsertNewProductDirectCtx.Title",
         "Product",
     )
-    ok_prd, seed_win = _ensure_prd_workbench(client, app, bootstrap_if_empty=True)
+    ok_prd, seed_win = _ensure_prd_workbench(client, app, bootstrap_if_empty=False)
     if ok_prd and client is not None and hasattr(client, "open_in_new_window"):
         host_win = None
         new_inst = None
@@ -602,9 +645,9 @@ def create_physical_product(
             pass
 
     raise RuntimeError(
-        "Unable to create a Physical Product (VPMReference). On 3DEXPERIENCE R2027x+, ensure "
-        "a Physical Product window is open or that at least one VPMReference exists in your "
-        "PLM collaborative space so PrsConfiguration can be bootstrapped without PLMCreate."
+        "Unable to create a new Physical Product (VPMReference) on 3DEXPERIENCE R2027x+: "
+        "please open an empty Physical Product tab in 3DEXPERIENCE first "
+        "(3DXPYAM will not search or open your existing PLM assemblies automatically)."
     )
 
 

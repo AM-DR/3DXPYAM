@@ -341,7 +341,7 @@ class Prism(SketchBasedShape):
         # # system_service = SystemService(self.application.SystemService)
         # # return system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
 
-    def get_profile_element(self, o_profile_element: Reference) -> None:
+    def get_profile_element(self, o_profile_element: Reference | None = None):
         """
         .. note::
 
@@ -351,7 +351,9 @@ class Prism(SketchBasedShape):
         :param Reference o_profile_element:
         :return: None
         """
-        return self.com_object.GetProfileElement(o_profile_element.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetProfileElement", 1, out_wrappers=(Reference,))
 
     def reverse_inner_side(self) -> None:
         """

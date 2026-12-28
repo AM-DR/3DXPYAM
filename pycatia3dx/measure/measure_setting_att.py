@@ -33,7 +33,7 @@ class MeasureSettingAtt(SettingController):
         super().__init__(com_object)
         self.com_object = com_object
 
-    def get_auto_attach_move_status(self, o_auto_update_in_prd: int) -> None:
+    def get_auto_attach_move_status(self, o_auto_update_in_prd: int | None = None):
         """
         .. note::
 
@@ -56,9 +56,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_auto_update_in_prd:
         :return: None
         """
-        return self.com_object.GetAutoAttachMoveStatus(o_auto_update_in_prd)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_border_color(self, o_r: int, o_g: int, o_b: int) -> None:
+        return call_byref_out_method(self, "GetAutoAttachMoveStatus", 1, out_wrappers=(int,))
+
+    def get_border_color(self, o_r: int | None = None, o_g: int | None = None, o_b: int | None = None):
         """
         .. note::
 
@@ -83,7 +85,9 @@ class MeasureSettingAtt(SettingController):
         :param int o_b:
         :return: None
         """
-        return self.com_object.GetBorderColor(o_r, o_g, o_b)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetBorderColor", 3, out_wrappers=(int, int, int))
 
     def get_border_status(self, ochk_border: int) -> None:
         """
@@ -129,7 +133,7 @@ class MeasureSettingAtt(SettingController):
         """
         return self.com_object.GetFillStatus(ochk_fill)
 
-    def get_fill_style(self, o_fill_style: int) -> None:
+    def get_fill_style(self, o_fill_style: int | None = None):
         """
         .. note::
 
@@ -152,9 +156,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_fill_style:
         :return: None
         """
-        return self.com_object.GetFillStyle(o_fill_style)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_line_color(self, o_r: int, o_g: int, o_b: int) -> None:
+        return call_byref_out_method(self, "GetFillStyle", 1, out_wrappers=(int,))
+
+    def get_line_color(self, o_r: int | None = None, o_g: int | None = None, o_b: int | None = None):
         """
         .. note::
 
@@ -179,9 +185,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_b:
         :return: None
         """
-        return self.com_object.GetLineColor(o_r, o_g, o_b)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_line_width(self, o_line_width: int) -> None:
+        return call_byref_out_method(self, "GetLineColor", 3, out_wrappers=(int, int, int))
+
+    def get_line_width(self, o_line_width: int | None = None):
         """
         .. note::
 
@@ -200,7 +208,9 @@ class MeasureSettingAtt(SettingController):
         :param int o_line_width:
         :return: None
         """
-        return self.com_object.GetLineWidth(o_line_width)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetLineWidth", 1, out_wrappers=(int,))
 
     def get_measure_only_shown_elements_status(self, ochk_status: int) -> None:
         """
@@ -225,7 +235,7 @@ class MeasureSettingAtt(SettingController):
         """
         return self.com_object.GetMeasureOnlyShownElementsStatus(ochk_status)
 
-    def get_product_update_status(self, o_auto_update_in_prd: int) -> None:
+    def get_product_update_status(self, o_auto_update_in_prd: int | None = None):
         """
         .. note::
 
@@ -246,9 +256,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_auto_update_in_prd:
         :return: None
         """
-        return self.com_object.GetProductUpdateStatus(o_auto_update_in_prd)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_box_color(self, o_r: int, o_g: int, o_b: int) -> None:
+        return call_byref_out_method(self, "GetProductUpdateStatus", 1, out_wrappers=(int,))
+
+    def get_text_box_color(self, o_r: int | None = None, o_g: int | None = None, o_b: int | None = None):
         """
         .. note::
 
@@ -273,9 +285,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_b:
         :return: None
         """
-        return self.com_object.GetTextBoxColor(o_r, o_g, o_b)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_box_transparency(self, o_transparency: int) -> None:
+        return call_byref_out_method(self, "GetTextBoxColor", 3, out_wrappers=(int, int, int))
+
+    def get_text_box_transparency(self, o_transparency: int | None = None):
         """
         .. note::
 
@@ -294,9 +308,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_transparency:
         :return: None
         """
-        return self.com_object.GetTextBoxTransparency(o_transparency)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_color(self, o_r: int, o_g: int, o_b: int) -> None:
+        return call_byref_out_method(self, "GetTextBoxTransparency", 1, out_wrappers=(int,))
+
+    def get_text_color(self, o_r: int | None = None, o_g: int | None = None, o_b: int | None = None):
         """
         .. note::
 
@@ -321,9 +337,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_b:
         :return: None
         """
-        return self.com_object.GetTextColor(o_r, o_g, o_b)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_font(self, o_string: str) -> None:
+        return call_byref_out_method(self, "GetTextColor", 3, out_wrappers=(int, int, int))
+
+    def get_text_font(self, o_string: str | None = None):
         """
         .. note::
 
@@ -341,9 +359,11 @@ class MeasureSettingAtt(SettingController):
         :param str o_string:
         :return: None
         """
-        return self.com_object.GetTextFont(o_string)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_font_index(self, o_text_font_index: int) -> None:
+        return call_byref_out_method(self, "GetTextFont", 1, out_wrappers=(str,))
+
+    def get_text_font_index(self, o_text_font_index: int | None = None):
         """
         .. note::
 
@@ -362,9 +382,11 @@ class MeasureSettingAtt(SettingController):
         :param int o_text_font_index:
         :return: None
         """
-        return self.com_object.GetTextFontIndex(o_text_font_index)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_text_size(self, o_text_size: float) -> None:
+        return call_byref_out_method(self, "GetTextFontIndex", 1, out_wrappers=(int,))
+
+    def get_text_size(self, o_text_size: float | None = None):
         """
         .. note::
 
@@ -383,9 +405,11 @@ class MeasureSettingAtt(SettingController):
         :param float o_text_size:
         :return: None
         """
-        return self.com_object.GetTextSize(o_text_size)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_tilde_shown_status(self, o_tilde_status: int) -> None:
+        return call_byref_out_method(self, "GetTextSize", 1, out_wrappers=(float,))
+
+    def get_tilde_shown_status(self, o_tilde_status: int | None = None):
         """
         .. note::
 
@@ -406,7 +430,9 @@ class MeasureSettingAtt(SettingController):
         :param int o_tilde_status:
         :return: None
         """
-        return self.com_object.GetTildeShownStatus(o_tilde_status)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetTildeShownStatus", 1, out_wrappers=(int,))
 
     def set_auto_attach_move_status(self, i_auto_update_in_prd: int) -> None:
         """

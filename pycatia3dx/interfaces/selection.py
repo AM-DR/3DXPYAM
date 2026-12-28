@@ -572,9 +572,9 @@ class Selection(AnyObject):
             i_may_skip_interactive_selection: bool,
             i_tooltip: bool,
             i_triggering_on_mouse_move: bool,
-            o_object_selected: bool,
-            o_window_location: tuple
-    ) -> str:
+            o_object_selected: bool = False,
+            o_window_location: tuple = (0.0, 0.0),
+    ):
         """
         .. note::
 
@@ -770,7 +770,55 @@ class Selection(AnyObject):
         :param tuple o_window_location:
         :return: str
         """
-        # todo: not tested yet but for pycatia this required a VBA script to work.
+        filters = tuple(str(f) for f in i_filter_type)
+        try:
+            from pycatia3dx.system.enums import CATScriptLanguage
+
+            vba_fn = "pycatiaIndicateOrSelect2D"
+            n_flt = max(1, len(filters))
+            flt_assigns = (
+                "\n".join(f"            flt({i}) = arg{i}" for i in range(len(filters)))
+                if filters
+                else '            flt(0) = ""'
+            )
+            arg_names = [f"arg{i}" for i in range(len(filters))]
+            sig = ", ".join(["sel_obj", "msg", "may_skip", "tooltip", "on_move", *arg_names])
+            vba_code = f"""
+        Public Function {vba_fn}({sig})
+            Dim flt({n_flt - 1})
+{flt_assigns}
+            Dim obj_sel
+            obj_sel = False
+            Dim win_loc(1)
+            win_loc(0) = 0.0
+            win_loc(1) = 0.0
+            Dim status
+            status = sel_obj.IndicateOrSelectElement2D(msg, flt, CBool(may_skip), CBool(tooltip), CBool(on_move), obj_sel, win_loc)
+            Dim res(2)
+            res(0) = status
+            res(1) = obj_sel
+            res(2) = win_loc
+            {vba_fn} = res
+        End Function
+        """
+            res = self.application.system_service.evaluate(
+                vba_code,
+                CATScriptLanguage.CATVBScriptLanguage,
+                vba_fn,
+                [
+                    self.com_object,
+                    str(i_message),
+                    bool(i_may_skip_interactive_selection),
+                    bool(i_tooltip),
+                    bool(i_triggering_on_mouse_move),
+                    *filters,
+                ],
+            )
+            if isinstance(res, (list, tuple)) and len(res) >= 3:
+                loc = tuple(res[2]) if isinstance(res[2], (list, tuple)) else res[2]
+                return (res[0], bool(res[1]), loc)
+        except Exception:
+            pass
         return self.com_object.IndicateOrSelectElement2D(
             i_message,
             i_filter_type,
@@ -789,10 +837,10 @@ class Selection(AnyObject):
             i_may_skip_interactive_selection: bool,
             i_tooltip: bool,
             i_triggering_on_mouse_move: bool,
-            o_object_selected: bool,
-            o_window_location_2d: tuple,
-            o_window_location_3d: tuple
-    ) -> str:
+            o_object_selected: bool = False,
+            o_window_location_2d: tuple = (0.0, 0.0),
+            o_window_location_3d: tuple = (0.0, 0.0, 0.0),
+    ):
         """
         .. note::
 
@@ -988,9 +1036,69 @@ class Selection(AnyObject):
         :param tuple o_window_location_3d:
         :return: str
         """
-        # todo: not tested yet but for pycatia this required a VBA script to work.
+        planar_com = (
+            i_planar_geometric_object.com_object
+            if hasattr(i_planar_geometric_object, "com_object")
+            else i_planar_geometric_object
+        )
+        filters = tuple(str(f) for f in i_filter_type)
+        try:
+            from pycatia3dx.system.enums import CATScriptLanguage
+
+            vba_fn = "pycatiaIndicateOrSelect3D"
+            n_flt = max(1, len(filters))
+            flt_assigns = (
+                "\n".join(f"            flt({i}) = arg{i}" for i in range(len(filters)))
+                if filters
+                else '            flt(0) = ""'
+            )
+            arg_names = [f"arg{i}" for i in range(len(filters))]
+            sig = ", ".join(["sel_obj", "planar_obj", "msg", "may_skip", "tooltip", "on_move", *arg_names])
+            vba_code = f"""
+        Public Function {vba_fn}({sig})
+            Dim flt({n_flt - 1})
+{flt_assigns}
+            Dim obj_sel
+            obj_sel = False
+            Dim loc2d(1)
+            loc2d(0) = 0.0
+            loc2d(1) = 0.0
+            Dim loc3d(2)
+            loc3d(0) = 0.0
+            loc3d(1) = 0.0
+            loc3d(2) = 0.0
+            Dim status
+            status = sel_obj.IndicateOrSelectElement3D(planar_obj, msg, flt, CBool(may_skip), CBool(tooltip), CBool(on_move), obj_sel, loc2d, loc3d)
+            Dim res(3)
+            res(0) = status
+            res(1) = obj_sel
+            res(2) = loc2d
+            res(3) = loc3d
+            {vba_fn} = res
+        End Function
+        """
+            res = self.application.system_service.evaluate(
+                vba_code,
+                CATScriptLanguage.CATVBScriptLanguage,
+                vba_fn,
+                [
+                    self.com_object,
+                    planar_com,
+                    str(i_message),
+                    bool(i_may_skip_interactive_selection),
+                    bool(i_tooltip),
+                    bool(i_triggering_on_mouse_move),
+                    *filters,
+                ],
+            )
+            if isinstance(res, (list, tuple)) and len(res) >= 4:
+                l2 = tuple(res[2]) if isinstance(res[2], (list, tuple)) else res[2]
+                l3 = tuple(res[3]) if isinstance(res[3], (list, tuple)) else res[3]
+                return (res[0], bool(res[1]), l2, l3)
+        except Exception:
+            pass
         return self.com_object.IndicateOrSelectElement3D(
-            i_planar_geometric_object.com_object if hasattr(i_planar_geometric_object, "com_object") else i_planar_geometric_object,
+            planar_com,
             i_message,
             i_filter_type,
             i_may_skip_interactive_selection,

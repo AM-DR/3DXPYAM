@@ -166,9 +166,7 @@ class MeasurableBetween(MeasurableInContext):
                                              o_y_first_point, o_z_first_point, o_x_other_point, o_y_other_point,
                                              o_z_other_point)
 
-    def distance_min_to_as(self, i_other_object: AnyObject, i_other_math_axis: AxisSystem, o_distance: float,
-                           o_x_first_point: float, o_y_first_point: float, o_z_first_point: float,
-                           o_x_other_point: float, o_y_other_point: float, o_z_other_point: float) -> None:
+    def distance_min_to_as(self, i_other_object: AnyObject, i_other_math_axis: AxisSystem, o_distance: float | None = None, o_x_first_point: float | None = None, o_y_first_point: float | None = None, o_z_first_point: float | None = None, o_x_other_point: float | None = None, o_y_other_point: float | None = None, o_z_other_point: float | None = None):
         """
         .. note::
 
@@ -224,12 +222,11 @@ class MeasurableBetween(MeasurableInContext):
         :param float o_z_other_point:
         :return: None
         """
-        return self.com_object.DistanceMinToAS(i_other_object.com_object, i_other_math_axis.com_object, o_distance,
-                                               o_x_first_point, o_y_first_point, o_z_first_point, o_x_other_point,
-                                               o_y_other_point, o_z_other_point)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def distance_min_to_point(self, i_x_point: float, i_y_point: float, i_z_point: float, o_distance: float,
-                              o_x_other_point: float, o_y_other_point: float, o_z_other_point: float) -> None:
+        return call_byref_out_method(self, "DistanceMinToAS", 7, i_other_object, i_other_math_axis, out_wrappers=(float, float, float, float, float, float, float))
+
+    def distance_min_to_point(self, i_x_point: float, i_y_point: float, i_z_point: float, o_distance: float | None = None, o_x_other_point: float | None = None, o_y_other_point: float | None = None, o_z_other_point: float | None = None):
         """
         .. note::
 
@@ -270,8 +267,9 @@ class MeasurableBetween(MeasurableInContext):
         :param float o_z_other_point:
         :return: None
         """
-        return self.com_object.DistanceMinToPoint(i_x_point, i_y_point, i_z_point, o_distance, o_x_other_point,
-                                                  o_y_other_point, o_z_other_point)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "DistanceMinToPoint", 4, i_x_point, i_y_point, i_z_point, out_wrappers=(float, float, float, float))
 
     def set_computation_mode(self, i_computation_mode: int) -> None:
         """

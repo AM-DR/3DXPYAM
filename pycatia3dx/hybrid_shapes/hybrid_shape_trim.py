@@ -617,7 +617,7 @@ class HybridShapeTrim(HybridShape):
         """
         return self.com_object.GetNextOrientation(i_rank)
 
-    def get_piece_cutter(self, i_rank: int, i_cutter_index: int, o_cutter_elem_idx: int, o_orientation: int) -> None:
+    def get_piece_cutter(self, i_rank: int, i_cutter_index: int, o_cutter_elem_idx: int | None = None, o_orientation: int | None = None):
         """
         .. note::
 
@@ -644,9 +644,11 @@ class HybridShapeTrim(HybridShape):
         :param int o_orientation:
         :return: None
         """
-        return self.com_object.GetPieceCutter(i_rank, i_cutter_index, o_cutter_elem_idx, o_orientation)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_piece_discrimination_index(self, i_rank: int, o_index: int) -> None:
+        return call_byref_out_method(self, "GetPieceCutter", 2, i_rank, i_cutter_index, out_wrappers=(int, int))
+
+    def get_piece_discrimination_index(self, i_rank: int, o_index: int | None = None):
         """
         .. note::
 
@@ -667,7 +669,9 @@ class HybridShapeTrim(HybridShape):
         :param int o_index:
         :return: None
         """
-        return self.com_object.GetPieceDiscriminationIndex(i_rank, o_index)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetPieceDiscriminationIndex", 1, i_rank, out_wrappers=(int,))
 
     def get_piece_nb_cutters(self, i_rank: int) -> int:
         """

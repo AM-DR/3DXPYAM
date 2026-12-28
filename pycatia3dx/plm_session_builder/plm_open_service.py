@@ -73,7 +73,7 @@ class PLMOpenService(Service):
         except Exception:
             return None
 
-    def plm_open_in_new_window(self, i_plm_entity: PLMEntity, o_editor: Editor) -> None:
+    def plm_open_in_new_window(self, i_plm_entity: PLMEntity, o_editor: Editor | None = None):
         """
         .. note::
 
@@ -95,9 +95,11 @@ class PLMOpenService(Service):
         :param Editor o_editor:
         :return: None
         """
-        return self.com_object.PLMOpenInNewWindow(i_plm_entity.com_object, o_editor.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_last_error(self, o_error_message: str, o_error_code: int) -> None:
+        return call_byref_out_method(self, "PLMOpenInNewWindow", 1, i_plm_entity, out_wrappers=(Editor,))
+
+    def get_last_error(self, o_error_message: str | None = None, o_error_code: int | None = None):
         """
         .. note::
 
@@ -119,7 +121,9 @@ class PLMOpenService(Service):
         :param int o_error_code:
         :return: None
         """
-        return self.com_object.getLastError(o_error_message, o_error_code)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "getLastError", 2, out_wrappers=(str, int))
 
     def __repr__(self):
         return f'PLMOpenService(name="{self.name}")'

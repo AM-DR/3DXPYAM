@@ -601,8 +601,7 @@ class DrawingTable(AnyObject):
         """
         return self.com_object.GetColumnSize(i_col)
 
-    def get_merge_infos(self, i_row: int, i_col: int, o_first_row: int, o_first_col: int, o_nb_row: int,
-                        o_nb_col: int) -> None:
+    def get_merge_infos(self, i_row: int, i_col: int, o_first_row: int | None = None, o_first_col: int | None = None, o_nb_row: int | None = None, o_nb_col: int | None = None):
         """
         .. note::
 
@@ -639,7 +638,9 @@ class DrawingTable(AnyObject):
         :param int o_nb_col:
         :return: None
         """
-        return self.com_object.GetMergeInfos(i_row, i_col, o_first_row, o_first_col, o_nb_row, o_nb_col)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetMergeInfos", 4, i_row, i_col, out_wrappers=(int, int, int, int))
 
     def get_row_size(self, i_row: int) -> float:
         """

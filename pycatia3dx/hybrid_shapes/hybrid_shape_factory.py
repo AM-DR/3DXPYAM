@@ -4761,7 +4761,7 @@ class HybridShapeFactory(Factory):
         :param int i_mode:
         :return: HybridShapePositionTransform
         """
-        return HybridShapePositionTransform(self.com_object.AddNewPositionTransform(i_mode))
+        return HybridShapePositionTransform(self.com_object.AddNewPositionTransfo(i_mode))
 
     def add_new_project(self, i_element: Reference, i_support: Reference) -> HybridShapeProject:
         """

@@ -464,7 +464,7 @@ class HybridShapeExtrapol(HybridShape):
         """
         return self.com_object.GetLimitType(i_pos)
 
-    def get_number_of_extrapolations(self, o_number_of_extrapolations: int) -> None:
+    def get_number_of_extrapolations(self, o_number_of_extrapolations: int | None = None):
         """
         .. note::
 
@@ -477,7 +477,9 @@ class HybridShapeExtrapol(HybridShape):
         :param int o_number_of_extrapolations:
         :return: None
         """
-        return self.com_object.GetNumberOfExtrapolations(o_number_of_extrapolations)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetNumberOfExtrapolations", 1, out_wrappers=(int,))
 
     def is_assemble(self) -> bool:
         """

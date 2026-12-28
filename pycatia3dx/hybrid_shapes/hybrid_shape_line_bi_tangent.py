@@ -67,7 +67,7 @@ class HybridShapeLineBiTangent(Line):
         :param Reference value:
         """
 
-        self.hybrid_shape_line_bi_tangent.Curve1 = value
+        self.hybrid_shape_line_bi_tangent.Curve1 = getattr(value, "com_object", value)
 
     @property
     def element2(self) -> Reference:
@@ -99,7 +99,7 @@ class HybridShapeLineBiTangent(Line):
         :param Reference value:
         """
 
-        self.hybrid_shape_line_bi_tangent.Element2 = value
+        self.hybrid_shape_line_bi_tangent.Element2 = getattr(value, "com_object", value)
 
     @property
     def support(self) -> Reference:
@@ -129,7 +129,7 @@ class HybridShapeLineBiTangent(Line):
         :param Reference value:
         """
 
-        self.hybrid_shape_line_bi_tangent.Support = value
+        self.hybrid_shape_line_bi_tangent.Support = getattr(value, "com_object", value)
 
     def get_choice_no(self, val1: int, val2: int, val3: int, val4: int, val5: int) -> None:
         """

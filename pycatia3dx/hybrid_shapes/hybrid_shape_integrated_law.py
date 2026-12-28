@@ -270,7 +270,7 @@ class HybridShapeIntegratedLaw(HybridShape):
         """
         return self.com_object.AppendNewPointAndParam(i_point.com_object, i_param)
 
-    def get_point_and_param(self, i_pos: int, o_point: Reference, o_param: Reference) -> None:
+    def get_point_and_param(self, i_pos: int, o_point: Reference | None = None, o_param: Reference | None = None):
         """
         .. note::
 
@@ -295,7 +295,9 @@ class HybridShapeIntegratedLaw(HybridShape):
         :param Reference o_param:
         :return: None
         """
-        return self.com_object.GetPointAndParam(i_pos, o_point.com_object, o_param.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetPointAndParam", 2, i_pos, out_wrappers=(Reference, Reference))
 
     def get_size(self) -> int:
         """

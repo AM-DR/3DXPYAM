@@ -1414,6 +1414,183 @@ class TestCorePackage(unittest.TestCase):
         self.assertIs(p_out.com_object, new_part_com)
         app.start_command.assert_not_called()
 
+    def test_full_library_audit_fixes_p0_p1_p2_p3(self):
+        import ast
+        from pycatia3dx.annotation.drawing_arrow import DrawingArrow
+        from pycatia3dx.annotation.drawing_dim_line import DrawingDimLine
+        from pycatia3dx.annotation.drawing_text import DrawingText
+        from pycatia3dx.drafting.drawing_gen_view_properties import DrawingGenViewProperties
+        from pycatia3dx.exceptions import CATIAApplicationException
+        from pycatia3dx.hybrid_shapes.hybrid_shape_connect import HybridShapeConnect
+        from pycatia3dx.hybrid_shapes.hybrid_shape_factory import HybridShapeFactory
+        from pycatia3dx.hybrid_shapes.hybrid_shape_inverse import HybridShapeInverse
+        from pycatia3dx.hybrid_shapes.hybrid_shape_line_bi_tangent import HybridShapeLineBiTangent
+        from pycatia3dx.interfaces.viewer_2d import Viewer2D
+        from pycatia3dx.interfaces.viewer_3d import Viewer3D
+        from pycatia3dx.interfaces.viewpoint_3d import ViewPoint3D
+        from pycatia3dx.interfaces.window import Window
+        from pycatia3dx.measure.measurable_between import MeasurableBetween
+        from pycatia3dx.measure.measures import Measures
+        from pycatia3dx.mmr_automation_interfaces.axis_system import AxisSystem
+        from pycatia3dx.mode.reference import Reference
+        from pycatia3dx.plm_session_builder.plm_open_service import PLMOpenService
+        from pycatia3dx.system.any_object import AnyObject
+
+        # P0-1: HybridShapeFactory.add_new_position_transform calls AddNewPositionTransfo
+        hsf_com = MagicMock()
+        HybridShapeFactory(hsf_com).add_new_position_transform(0)
+        hsf_com.AddNewPositionTransfo.assert_called_once_with(0)
+        hsf_com.AddNewPositionTransform.assert_not_called()
+
+        # P0-2: Alias-based setters in hybrid_shapes unwrap .com_object
+        raw_ref = object()
+        ref = Reference(raw_ref)
+        inv_com = MagicMock()
+        HybridShapeInverse(inv_com).element = ref
+        self.assertIs(inv_com.Element, raw_ref)
+
+        conn_com = MagicMock()
+        hc = HybridShapeConnect(conn_com)
+        hc.base_curve = ref
+        hc.first_curve = ref
+        hc.first_point = ref
+        hc.second_curve = ref
+        hc.second_point = ref
+        for attr in ("BaseCurve", "FirstCurve", "FirstPoint", "SecondCurve", "SecondPoint"):
+            self.assertIs(getattr(conn_com, attr), raw_ref)
+
+        bt_com = MagicMock()
+        hbt = HybridShapeLineBiTangent(bt_com)
+        hbt.curve1 = ref
+        hbt.element2 = ref
+        hbt.support = ref
+        for attr in ("Curve1", "Element2", "Support"):
+            self.assertIs(getattr(bt_com, attr), raw_ref)
+
+        # P0-3: CATIAApplicationException preserves str(exc) and exc.args
+        err = CATIAApplicationException("boom")
+        self.assertEqual(str(err), "boom")
+        self.assertEqual(err.message, "boom")
+        self.assertEqual(err.args, ("boom",))
+
+        # P1-1: Window.active_viewer downcasts to Viewer3D / Viewer2D
+        win3_com = MagicMock()
+        raw_v3 = MagicMock()
+        raw_v3.Viewpoint3D = MagicMock()
+        win3_com.ActiveViewer = raw_v3
+        self.assertIsInstance(Window(win3_com).active_viewer, Viewer3D)
+
+        win2_com = MagicMock()
+        raw_v2 = MagicMock(spec=["Viewpoint2D", "Name"])
+        win2_com.ActiveViewer = raw_v2
+        self.assertIsInstance(Window(win2_com).active_viewer, Viewer2D)
+
+        # P1-2: ViewPoint3D.get_origin & put_origin VBScript fallback
+        vp_com = MagicMock()
+        vp_com.GetOrigin.side_effect = RuntimeError("ByRef")
+        vp_com.PutOrigin.side_effect = RuntimeError("Type mismatch")
+        vp_com.Application.SystemService.Evaluate.return_value = (1.0, 2.0, 3.0)
+        vp = ViewPoint3D(vp_com)
+        self.assertEqual(vp.get_origin(), (1.0, 2.0, 3.0))
+        vp.put_origin((4.0, 5.0, 6.0))
+        self.assertEqual(vp_com.Application.SystemService.Evaluate.call_args.args[2], "pycatiaArrayIn")
+
+        # P1-2: DrawingGenViewProperties.retrieve_bck_color_property_for_op
+        gvp_com = MagicMock()
+        gvp_com.RetrieveBckColorPropertyForOp.side_effect = RuntimeError("ByRef")
+        gvp_com.Application.SystemService.Evaluate.return_value = (255, 128, 0)
+        self.assertEqual(DrawingGenViewProperties(gvp_com).retrieve_bck_color_property_for_op(True), (255, 128, 0))
+
+        # P1-3: DrawingDimLine.get_geom_info uses call_variant_out_method (not unsized Dim out_arr())
+        dl_com = MagicMock()
+        dl_com.GetGeomInfo.side_effect = RuntimeError("ByRef")
+        dl_com.Application.SystemService.Evaluate.return_value = (0.0, 0.0, 10.0, 0.0)
+        self.assertEqual(DrawingDimLine(dl_com).get_geom_info(), (0.0, 0.0, 10.0, 0.0))
+
+        # P2-1: ByRef bridges return typed tuples/wrappers without mutating args
+        arr_com = MagicMock()
+        arr_com.Application.SystemService.Evaluate.return_value = (12.5, 34.5)
+        self.assertEqual(DrawingArrow(arr_com).get_point(1), (12.5, 34.5))
+
+        mb_com = MagicMock()
+        mb_com.Application.SystemService.Evaluate.return_value = (5.0, 1.0, 2.0, 3.0)
+        self.assertEqual(MeasurableBetween(mb_com).distance_min_to_point(1.0, 2.0, 3.0), (5.0, 1.0, 2.0, 3.0))
+
+        raw_ed = MagicMock(name="EditorCOM")
+        open_com = MagicMock()
+        open_com.Application.SystemService.Evaluate.return_value = raw_ed
+        opened_ed = PLMOpenService(open_com).plm_open_in_new_window(MagicMock(com_object=object()))
+        self.assertIs(opened_ed.com_object, raw_ed)
+
+        ax_com = MagicMock()
+        a1, a2, a3 = MagicMock(), MagicMock(), MagicMock()
+        ax_com.Application.SystemService.Evaluate.return_value = (a1, a2, a3)
+        ea = AxisSystem(ax_com).get_euler_angles()
+        self.assertEqual(tuple(x.com_object for x in ea), (a1, a2, a3))
+
+        # P2-2: Raw COM returners now wrap in AnyObject
+        dt_com = MagicMock()
+        raw_p = object()
+        dt_com.GetParameterLink.return_value = raw_p
+        res_p = DrawingText(dt_com).get_parameter_link(1)
+        self.assertIsInstance(res_p, AnyObject)
+        self.assertIs(res_p.com_object, raw_p)
+
+        m_com = MagicMock()
+        m_com.Item.return_value = raw_p
+        self.assertIsInstance(Measures(m_com).item(1), AnyObject)
+
+        # Guard: on R2027x (release >= 429), open_part_in_physical_product NEVER calls PLMCreate("3DPart")
+        # and _ensure_prd_workbench skips leaf 3DPart windows (rep_instances.count > 0)
+        from pycatia3dx.ecosystem.core_helpers import _ensure_prd_workbench, open_part_in_physical_product
+
+        app429 = MagicMock()
+        app429.windows.count = 1
+        app429.get_workbench_id.return_value = "Assembly"
+        app429.system_configuration.release = 429
+        app429.system_service.get_message.return_value = "3D Part"
+        leaf_ps = MagicMock()
+        leaf_ps.RootOccurrence.ReferenceRootOccurrenceOf.RepInstances.Count = 1
+        leaf_ps.RootOccurrence.ReferenceRootOccurrenceOf.Instances.Count = 0
+        app429.active_editor.get_service.return_value = MagicMock(com_object=leaf_ps)
+        dx429 = MagicMock()
+        dx429.client.search_plm.return_value = []
+        ok_host, _ = _ensure_prd_workbench(dx429, app429)
+        self.assertFalse(ok_host)
+        dx429.client.search_plm.assert_not_called()
+        dx429.client.open_plm_object.assert_not_called()
+
+        ed_shape = MagicMock()
+        p_shape = MagicMock()
+        p_shape.MainBody = MagicMock()
+        ed_shape.active_com_object = p_shape
+        dx429.client.create_plm_entity.return_value = ed_shape
+        open_part_in_physical_product(dx429, app429, reuse_empty=False)
+        dx429.client.search_plm.assert_not_called()
+        for call in dx429.client.create_plm_entity.call_args_list:
+            self.assertNotEqual(call.args[0], "3DPart")
+
+        # Permanent AST guard: ZERO alias-unwrapped Reference setters across all pycatia3dx modules
+        pkg_root = Path(__file__).resolve().parents[2] / "pycatia3dx"
+        bad_alias_setters = []
+        for p in sorted(pkg_root.rglob("*.py")):
+            src = p.read_text(encoding="utf-8", errors="replace")
+            tree = ast.parse(src, filename=str(p))
+            for node in tree.body:
+                if not isinstance(node, ast.ClassDef):
+                    continue
+                for item in node.body:
+                    if not isinstance(item, ast.FunctionDef):
+                        continue
+                    is_setter = any(isinstance(d, ast.Attribute) and d.attr == "setter" for d in item.decorator_list)
+                    if is_setter and len(item.args.args) >= 2 and item.args.args[1].annotation is not None:
+                        ann = ast.unparse(item.args.args[1].annotation)
+                        if ann == "Reference":
+                            bsrc = ast.get_source_segment(src, item) or ""
+                            if ".com_object" not in bsrc and '"com_object"' not in bsrc and "unwrap_com_arg" not in bsrc:
+                                bad_alias_setters.append((p.name, node.name, item.name))
+        self.assertEqual(bad_alias_setters, [], f"Alias-unwrapped Reference setters found: {bad_alias_setters}")
+
 
 if __name__ == "__main__":
     unittest.main()

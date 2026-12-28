@@ -556,7 +556,7 @@ class DrawingDimension(AnyObject):
             return result
         return None
 
-    def get_clip(self, x: float, y: float, o_kept_side: int) -> None:
+    def get_clip(self, x: float | None = None, y: float | None = None, o_kept_side: int | None = None):
         """
         .. note::
 
@@ -588,7 +588,9 @@ class DrawingDimension(AnyObject):
         :param int o_kept_side:
         :return: None
         """
-        return self.com_object.GetClip(x, y, o_kept_side)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetClip", 3, out_wrappers=(float, float, int))
 
     def get_dim_ext_line(self) -> DrawingDimExtLine:
         """
@@ -638,8 +640,7 @@ class DrawingDimension(AnyObject):
         """
         return DrawingDimLine(self.com_object.GetDimLine())
 
-    def get_tolerances(self, o_tol_type: int, o_tol_name: str, o_up_tol: str, o_low_tol: str, od_up_tol: float,
-                       od_low_tol: float, o_display_mode: int) -> None:
+    def get_tolerances(self, o_tol_type: int | None = None, o_tol_name: str | None = None, o_up_tol: str | None = None, o_low_tol: str | None = None, od_up_tol: float | None = None, od_low_tol: float | None = None, o_display_mode: int | None = None):
         """
         .. note::
 
@@ -680,8 +681,9 @@ class DrawingDimension(AnyObject):
         :param int o_display_mode:
         :return: None
         """
-        return self.com_object.GetTolerances(o_tol_type, o_tol_name, o_up_tol, o_low_tol, od_up_tol, od_low_tol,
-                                             o_display_mode)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetTolerances", 7, out_wrappers=(int, str, str, str, float, float, int))
 
     def get_value(self) -> DrawingDimValue:
         """

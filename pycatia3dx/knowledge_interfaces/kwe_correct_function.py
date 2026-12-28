@@ -46,7 +46,8 @@ class KweCorrectFunction(AnyObject):
 
         :return: AnyObject
         """
-        return self.com_object.Check()
+        raw = self.com_object.Check()
+        return AnyObject(raw) if raw is not None else None
 
     def get_number_of_list_failed_elements(self) -> int:
         """

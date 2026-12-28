@@ -15,5 +15,5 @@ class CATIAApplicationException(PYCATIABaseException):
 
         :param message:
         """
-
+        super().__init__(message)
         self.message = message

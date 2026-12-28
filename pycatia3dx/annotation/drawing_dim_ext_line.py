@@ -166,7 +166,7 @@ class DrawingDimExtLine(AnyObject):
         """
         return self.com_object.AddInterrupt(i_index, i_two_points)
 
-    def get_funnel(self, i_index: int, o_mode: int, o_angle: float, o_height: float, o_width: float) -> None:
+    def get_funnel(self, i_index: int, o_mode: int | None = None, o_angle: float | None = None, o_height: float | None = None, o_width: float | None = None):
         """
         .. note::
 
@@ -201,7 +201,9 @@ class DrawingDimExtLine(AnyObject):
         :param float o_width:
         :return: None
         """
-        return self.com_object.GetFunnel(i_index, o_mode, o_angle, o_height, o_width)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetFunnel", 4, i_index, out_wrappers=(int, float, float, float))
 
     def get_gap(self, i_index: int) -> float:
         """

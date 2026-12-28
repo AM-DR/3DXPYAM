@@ -89,7 +89,7 @@ class DLNameSettingAtt(SettingController):
 
         self.com_object.RootDLNameCreationRight = value
 
-    def get_dl_name(self, i_dl_name: str, o_real_name_unix: str, o_real_name_nt: str, o_father: str) -> None:
+    def get_dl_name(self, i_dl_name: str, o_real_name_unix: str | None = None, o_real_name_nt: str | None = None, o_father: str | None = None):
         """
         .. note::
 
@@ -125,9 +125,11 @@ class DLNameSettingAtt(SettingController):
         :param str o_father:
         :return: None
         """
-        return self.com_object.GetDLName(i_dl_name, o_real_name_unix, o_real_name_nt, o_father)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_dl_name_creation_right_info(self, admin_level: str, o_locked: str) -> bool:
+        return call_byref_out_method(self, "GetDLName", 3, i_dl_name, out_wrappers=(str, str, str))
+
+    def get_dl_name_creation_right_info(self, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -141,9 +143,11 @@ class DLNameSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetDLNameCreationRightInfo(admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_dl_name_exp(self, i_dl_name: str, o_real_name_unix: str, o_real_name_nt: str, o_father: str) -> None:
+        return call_byref_out_method(self, "GetDLNameCreationRightInfo", 2, is_func=True, out_wrappers=(bool, str, str))
+
+    def get_dl_name_exp(self, i_dl_name: str, o_real_name_unix: str | None = None, o_real_name_nt: str | None = None, o_father: str | None = None):
         """
         .. note::
 
@@ -179,9 +183,11 @@ class DLNameSettingAtt(SettingController):
         :param str o_father:
         :return: None
         """
-        return self.com_object.GetDLNameExp(i_dl_name, o_real_name_unix, o_real_name_nt, o_father)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_dl_name_info(self, i_dl_name: str, admin_level: str, o_locked: str) -> bool:
+        return call_byref_out_method(self, "GetDLNameExp", 3, i_dl_name, out_wrappers=(str, str, str))
+
+    def get_dl_name_info(self, i_dl_name: str, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -241,7 +247,9 @@ class DLNameSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetDLNameInfo(i_dl_name, admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetDLNameInfo", 2, i_dl_name, is_func=True, out_wrappers=(bool, str, str))
 
     def get_dl_name_list(self) -> tuple:
         """
@@ -297,7 +305,7 @@ class DLNameSettingAtt(SettingController):
         """
         return self.com_object.GetDLNameSubList(i_dl_name)
 
-    def get_root_dl_name_creation_right_info(self, admin_level: str, o_locked: str) -> bool:
+    def get_root_dl_name_creation_right_info(self, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -312,7 +320,9 @@ class DLNameSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetRootDLNameCreationRightInfo(admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetRootDLNameCreationRightInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def remove_dl_name(self, i_dl_name: str) -> None:
         """

@@ -266,7 +266,7 @@ class HybridShapeCircle(HybridShape):
         # # system_service = SystemService(self.application.SystemService)
         # # return system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
 
-    def get_free_radius(self, o_radius: float) -> None:
+    def get_free_radius(self, o_radius: float | None = None):
         """
         .. note::
 
@@ -289,7 +289,9 @@ class HybridShapeCircle(HybridShape):
         :param float o_radius:
         :return: None
         """
-        return self.com_object.GetFreeRadius(o_radius)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetFreeRadius", 1, out_wrappers=(float,))
 
     def get_limitation(self) -> int:
         """

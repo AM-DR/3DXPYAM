@@ -64,7 +64,7 @@ class HybridShapeConnect(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_connect.BaseCurve = value
+        self.hybrid_shape_connect.BaseCurve = getattr(value, "com_object", value)
 
     @property
     def connect_type(self) -> int:
@@ -142,7 +142,7 @@ class HybridShapeConnect(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_connect.FirstCurve = value
+        self.hybrid_shape_connect.FirstCurve = getattr(value, "com_object", value)
 
     @property
     def first_orientation(self) -> int:
@@ -186,7 +186,7 @@ class HybridShapeConnect(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_connect.FirstPoint = value
+        self.hybrid_shape_connect.FirstPoint = getattr(value, "com_object", value)
 
     @property
     def first_tension(self) -> RealParam:
@@ -255,7 +255,7 @@ class HybridShapeConnect(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_connect.SecondCurve = value
+        self.hybrid_shape_connect.SecondCurve = getattr(value, "com_object", value)
 
     @property
     def second_orientation(self) -> int:
@@ -299,7 +299,7 @@ class HybridShapeConnect(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_connect.SecondPoint = value
+        self.hybrid_shape_connect.SecondPoint = getattr(value, "com_object", value)
 
     @property
     def second_tension(self) -> RealParam:

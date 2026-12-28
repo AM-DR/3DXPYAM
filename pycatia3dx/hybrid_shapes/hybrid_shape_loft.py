@@ -562,7 +562,7 @@ class HybridShapeLoft(HybridShape):
         """
         return Length(self.com_object.GetAreaLawToleranceParameter())
 
-    def get_faces_for_closing(self, o_start_face: Reference, o_end_face: Reference) -> None:
+    def get_faces_for_closing(self, o_start_face: Reference | None = None, o_end_face: Reference | None = None):
         """
         .. note::
 
@@ -584,9 +584,11 @@ class HybridShapeLoft(HybridShape):
         :param Reference o_end_face:
         :return: None
         """
-        return self.com_object.GetFacesForClosing(o_start_face.com_object, o_end_face.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_guide(self, i_pos: int, o_guide: Reference, o_guide_tangent: Reference) -> None:
+        return call_byref_out_method(self, "GetFacesForClosing", 2, out_wrappers=(Reference, Reference))
+
+    def get_guide(self, i_pos: int, o_guide: Reference | None = None, o_guide_tangent: Reference | None = None):
         """
         .. note::
 
@@ -611,7 +613,9 @@ class HybridShapeLoft(HybridShape):
         :param Reference o_guide_tangent:
         :return: None
         """
-        return self.com_object.GetGuide(i_pos, o_guide.com_object, o_guide_tangent.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetGuide", 2, i_pos, out_wrappers=(Reference, Reference))
 
     def get_nb_of_guides(self) -> int:
         """
@@ -637,7 +641,7 @@ class HybridShapeLoft(HybridShape):
         """
         return self.com_object.GetNbOfGuides()
 
-    def get_section_from_loft(self, i_rank: int, o_crv: Reference, o_ori: int, o_point: Reference) -> None:
+    def get_section_from_loft(self, i_rank: int, o_crv: Reference | None = None, o_ori: int | None = None, o_point: Reference | None = None):
         """
         .. note::
 
@@ -663,9 +667,11 @@ class HybridShapeLoft(HybridShape):
         :param Reference o_point:
         :return: None
         """
-        return self.com_object.GetSectionFromLoft(i_rank, o_crv.com_object, o_ori, o_point.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_spine(self, o_spine_type: int, o_spine: Reference) -> None:
+        return call_byref_out_method(self, "GetSectionFromLoft", 3, i_rank, out_wrappers=(Reference, int, Reference))
+
+    def get_spine(self, o_spine_type: int | None = None, o_spine: Reference | None = None):
         """
         .. note::
 
@@ -684,10 +690,11 @@ class HybridShapeLoft(HybridShape):
         :param Reference o_spine:
         :return: None
         """
-        return self.com_object.GetSpine(o_spine_type, o_spine.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_start_and_end_section_tangent(self, o_start_section_tangent: Reference,
-                                          o_end_section_tangent: Reference) -> None:
+        return call_byref_out_method(self, "GetSpine", 2, out_wrappers=(int, Reference))
+
+    def get_start_and_end_section_tangent(self, o_start_section_tangent: Reference | None = None, o_end_section_tangent: Reference | None = None):
         """
         .. note::
 
@@ -708,8 +715,9 @@ class HybridShapeLoft(HybridShape):
         :param Reference o_end_section_tangent:
         :return: None
         """
-        return self.com_object.GetStartAndEndSectionTangent(o_start_section_tangent.com_object,
-                                                            o_end_section_tangent.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetStartAndEndSectionTangent", 2, out_wrappers=(Reference, Reference))
 
     def insert_coupling(self, i_position: int) -> None:
         """
@@ -818,8 +826,7 @@ class HybridShapeLoft(HybridShape):
         """
         return self.com_object.ModifyGuideCurve(i_guide.com_object, i_new_guide.com_object)
 
-    def modify_section_curve(self, i_section: Reference, i_new_section: Reference, o_curve_section: Reference,
-                             o_closing_point: Reference, o_pt_diag: int) -> None:
+    def modify_section_curve(self, i_section: Reference, i_new_section: Reference, o_curve_section: Reference | None = None, o_closing_point: Reference | None = None, o_pt_diag: int | None = None):
         """
         .. note::
 
@@ -853,8 +860,9 @@ class HybridShapeLoft(HybridShape):
         :param int o_pt_diag:
         :return: None
         """
-        return self.com_object.ModifySectionCurve(i_section.com_object, i_new_section.com_object,
-                                                  o_curve_section.com_object, o_closing_point.com_object, o_pt_diag)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "ModifySectionCurve", 3, i_section, i_new_section, out_wrappers=(Reference, Reference, int))
 
     def modify_section_orient(self, i_section: Reference, i_orient: int) -> None:
         """

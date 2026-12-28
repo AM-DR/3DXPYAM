@@ -373,7 +373,7 @@ class HybridShapeUnfold(HybridShape):
         """
         return Reference(self.com_object.GetEdgeToTear(i_rank))
 
-    def get_element_to_transfer(self, i_rank: int, op_element: Reference, o_type_of_transfer: int) -> None:
+    def get_element_to_transfer(self, i_rank: int, op_element: Reference | None = None, o_type_of_transfer: int | None = None):
         """
         .. note::
 
@@ -400,7 +400,9 @@ class HybridShapeUnfold(HybridShape):
         :param int o_type_of_transfer:
         :return: None
         """
-        return self.com_object.GetElementToTransfer(i_rank, op_element.com_object, o_type_of_transfer)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetElementToTransfer", 2, i_rank, out_wrappers=(Reference, int))
 
     def remove_edge_to_tear(self, i_rank: int) -> None:
         """

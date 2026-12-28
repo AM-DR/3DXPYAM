@@ -333,7 +333,7 @@ class DrawingArrow(AnyObject):
         # # system_service = SystemService(self.application.SystemService)
         # # return system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
 
-    def get_point(self, i_num: int, o_x: float, o_y: float) -> None:
+    def get_point(self, i_num: int, o_x: float | None = None, o_y: float | None = None):
         """
         .. note::
 
@@ -360,7 +360,9 @@ class DrawingArrow(AnyObject):
         :param float o_y:
         :return: None
         """
-        return self.com_object.GetPoint(i_num, o_x, o_y)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetPoint", 2, i_num, out_wrappers=(float, float))
 
     def get_points(self) -> tuple:
         """

@@ -679,7 +679,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         """
         return Angle(self.com_object.GetAngle(i_i))
 
-    def get_angular_law(self, op_start_ang: Angle, op_end_ang: Angle, o_law_type: int) -> None:
+    def get_angular_law(self, op_start_ang: Angle | None = None, op_end_ang: Angle | None = None, o_law_type: int | None = None):
         """
         .. note::
 
@@ -710,10 +710,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_law_type:
         :return: None
         """
-        return self.com_object.GetAngularLaw(op_start_ang.com_object, op_end_ang.com_object, o_law_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_choice_nb_surfaces(self, o_surf_ori1: int, o_surf_ori2: int, o_surf_coupl_ori1: int, o_surf_coupl_ori2: int,
-                               o_no: int) -> None:
+        return call_byref_out_method(self, "GetAngularLaw", 3, out_wrappers=(Angle, Angle, int))
+
+    def get_choice_nb_surfaces(self, o_surf_ori1: int | None = None, o_surf_ori2: int | None = None, o_surf_coupl_ori1: int | None = None, o_surf_coupl_ori2: int | None = None, o_no: int | None = None):
         """
         .. note::
 
@@ -762,9 +763,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_no:
         :return: None
         """
-        return self.com_object.GetChoiceNbSurfaces(o_surf_ori1, o_surf_ori2, o_surf_coupl_ori1, o_surf_coupl_ori2, o_no)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_choice_no(self, o_val1: int, o_val2: int, o_val3: int) -> None:
+        return call_byref_out_method(self, "GetChoiceNbSurfaces", 5, out_wrappers=(int, int, int, int, int))
+
+    def get_choice_no(self, o_val1: int | None = None, o_val2: int | None = None, o_val3: int | None = None):
         """
         .. note::
 
@@ -789,9 +792,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_val3:
         :return: None
         """
-        return self.com_object.GetChoiceNo(o_val1, o_val2, o_val3)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_draft_angle_definition_location(self, i_loc: int, op_ia_element: Reference, o_angle: Angle) -> None:
+        return call_byref_out_method(self, "GetChoiceNo", 3, out_wrappers=(int, int, int))
+
+    def get_draft_angle_definition_location(self, i_loc: int, op_ia_element: Reference | None = None, o_angle: Angle | None = None):
         """
         .. note::
 
@@ -815,9 +820,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Angle o_angle:
         :return: None
         """
-        return self.com_object.GetDraftAngleDefinitionLocation(i_loc, op_ia_element.com_object, o_angle.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_draft_angle_definition_locations_nb(self, o_count: int) -> None:
+        return call_byref_out_method(self, "GetDraftAngleDefinitionLocation", 2, i_loc, out_wrappers=(Reference, Angle))
+
+    def get_draft_angle_definition_locations_nb(self, o_count: int | None = None):
         """
         .. note::
 
@@ -833,9 +840,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_count:
         :return: None
         """
-        return self.com_object.GetDraftAngleDefinitionLocationsNb(o_count)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_first_length_definition_type(self, o_first_type: int, op_ia_elem: Reference) -> None:
+        return call_byref_out_method(self, "GetDraftAngleDefinitionLocationsNb", 1, out_wrappers=(int,))
+
+    def get_first_length_definition_type(self, o_first_type: int | None = None, op_ia_elem: Reference | None = None):
         """
         .. note::
 
@@ -871,9 +880,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference op_ia_elem:
         :return: None
         """
-        return self.com_object.GetFirstLengthDefinitionType(o_first_type, op_ia_elem.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_first_length_law(self, o_length1: Length, o_length2: Length, o_law_type: int) -> None:
+        return call_byref_out_method(self, "GetFirstLengthDefinitionType", 2, out_wrappers=(int, Reference))
+
+    def get_first_length_law(self, o_length1: Length | None = None, o_length2: Length | None = None, o_law_type: int | None = None):
         """
         .. note::
 
@@ -904,7 +915,9 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_law_type:
         :return: None
         """
-        return self.com_object.GetFirstLengthLaw(o_length1.com_object, o_length2.com_object, o_law_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetFirstLengthLaw", 3, out_wrappers=(Length, Length, int))
 
     def get_length(self, i_i: int) -> Length:
         """
@@ -928,7 +941,7 @@ class HybridShapeSweepLine(HybridShapeSweep):
         """
         return Length(self.com_object.GetLength(i_i))
 
-    def get_length_law_types(self, o_first_type: int, o_second_type: int) -> None:
+    def get_length_law_types(self, o_first_type: int | None = None, o_second_type: int | None = None):
         """
         .. note::
 
@@ -947,9 +960,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_second_type:
         :return: None
         """
-        return self.com_object.GetLengthLawTypes(o_first_type, o_second_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_longitudinal_relimiters(self, op_ia_elem1: Reference, op_ia_elem2: Reference) -> None:
+        return call_byref_out_method(self, "GetLengthLawTypes", 2, out_wrappers=(int, int))
+
+    def get_longitudinal_relimiters(self, op_ia_elem1: Reference | None = None, op_ia_elem2: Reference | None = None):
         """
         .. note::
 
@@ -971,9 +986,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference op_ia_elem2:
         :return: None
         """
-        return self.com_object.GetLongitudinalRelimiters(op_ia_elem1.com_object, op_ia_elem2.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_angle(self, o_ang: int) -> None:
+        return call_byref_out_method(self, "GetLongitudinalRelimiters", 2, out_wrappers=(Reference, Reference))
+
+    def get_nb_angle(self, o_ang: int | None = None):
         """
         .. note::
 
@@ -989,9 +1006,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_ang:
         :return: None
         """
-        return self.com_object.GetNbAngle(o_ang)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_guide_crv(self, o_num: int) -> None:
+        return call_byref_out_method(self, "GetNbAngle", 1, out_wrappers=(int,))
+
+    def get_nb_guide_crv(self, o_num: int | None = None):
         """
         .. note::
 
@@ -1007,9 +1026,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_num:
         :return: None
         """
-        return self.com_object.GetNbGuideCrv(o_num)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_guide_sur(self, o_num: int) -> None:
+        return call_byref_out_method(self, "GetNbGuideCrv", 1, out_wrappers=(int,))
+
+    def get_nb_guide_sur(self, o_num: int | None = None):
         """
         .. note::
 
@@ -1025,9 +1046,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_num:
         :return: None
         """
-        return self.com_object.GetNbGuideSur(o_num)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_length(self, o_len: int) -> None:
+        return call_byref_out_method(self, "GetNbGuideSur", 1, out_wrappers=(int,))
+
+    def get_nb_length(self, o_len: int | None = None):
         """
         .. note::
 
@@ -1043,9 +1066,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_len:
         :return: None
         """
-        return self.com_object.GetNbLength(o_len)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_relimiters(self, op_ia_elem1: Reference, op_orient1: int, op_ia_elem2: Reference, op_orient2: int) -> None:
+        return call_byref_out_method(self, "GetNbLength", 1, out_wrappers=(int,))
+
+    def get_relimiters(self, op_ia_elem1: Reference | None = None, op_orient1: int | None = None, op_ia_elem2: Reference | None = None, op_orient2: int | None = None):
         """
         .. note::
 
@@ -1075,9 +1100,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int op_orient2:
         :return: None
         """
-        return self.com_object.GetRelimiters(op_ia_elem1.com_object, op_orient1, op_ia_elem2.com_object, op_orient2)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_second_length_definition_type(self, o_second_type: int, op_ia_elem: Reference) -> None:
+        return call_byref_out_method(self, "GetRelimiters", 4, out_wrappers=(Reference, int, Reference, int))
+
+    def get_second_length_definition_type(self, o_second_type: int | None = None, op_ia_elem: Reference | None = None):
         """
         .. note::
 
@@ -1113,9 +1140,11 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param Reference op_ia_elem:
         :return: None
         """
-        return self.com_object.GetSecondLengthDefinitionType(o_second_type, op_ia_elem.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_second_length_law(self, o_length1: Length, o_length2: Length, o_law_type: int) -> None:
+        return call_byref_out_method(self, "GetSecondLengthDefinitionType", 2, out_wrappers=(int, Reference))
+
+    def get_second_length_law(self, o_length1: Length | None = None, o_length2: Length | None = None, o_law_type: int | None = None):
         """
         .. note::
 
@@ -1146,7 +1175,9 @@ class HybridShapeSweepLine(HybridShapeSweep):
         :param int o_law_type:
         :return: None
         """
-        return self.com_object.GetSecondLengthLaw(o_length1.com_object, o_length2.com_object, o_law_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetSecondLengthLaw", 3, out_wrappers=(Length, Length, int))
 
     def insert_draft_angle_definition_location(self, i_elem: Reference, i_angle: Angle, i_pos: int) -> None:
         """

@@ -211,7 +211,7 @@ class PrintArea(AnyObject):
 
         self.com_object.AreaWidth = value
 
-    def get_area(self, o_x: float, o_y: float, o_width: float, o_height: float, o_activated: bool) -> None:
+    def get_area(self, o_x: float | None = None, o_y: float | None = None, o_width: float | None = None, o_height: float | None = None, o_activated: bool | None = None):
         """
         .. note::
 
@@ -251,7 +251,9 @@ class PrintArea(AnyObject):
         :param bool o_activated:
         :return: None
         """
-        return self.com_object.GetArea(o_x, o_y, o_width, o_height, o_activated)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetArea", 5, out_wrappers=(float, float, float, float, bool))
 
     def set_area(self, i_x: float, i_y: float, i_width: float, i_height: float) -> None:
         """

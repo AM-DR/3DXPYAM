@@ -65,7 +65,7 @@ class HybridShapePlaneMean(Plane):
         """
         return self.hybrid_shape_plane_mean.AddPoint(i_passing_point.com_object)
 
-    def get_point(self, i_rank: int, o_passing_point: Reference) -> None:
+    def get_point(self, i_rank: int, o_passing_point: Reference | None = None):
         """
         .. note::
 
@@ -84,7 +84,9 @@ class HybridShapePlaneMean(Plane):
         :param Reference o_passing_point:
         :return: None
         """
-        return self.hybrid_shape_plane_mean.GetPoint(i_rank, o_passing_point.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetPoint", 1, i_rank, out_wrappers=(Reference,))
 
     def get_pos(self, i_point: Reference) -> int:
         """

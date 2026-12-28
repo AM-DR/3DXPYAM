@@ -265,9 +265,7 @@ class HybridShapeSpline(HybridShape):
         """
         return Reference(self.com_object.GetPoint(i_pos))
 
-    def get_point_constraint_explicit(self, i_pos: int, op_ia_dir_tangency: HybridShapeDirection,
-                                      o_tangency_norm: float, o_inverse_tangency: int,
-                                      op_ia_dir_curvature: HybridShapeDirection, o_curvature_radius: float) -> None:
+    def get_point_constraint_explicit(self, i_pos: int, op_ia_dir_tangency: HybridShapeDirection | None = None, o_tangency_norm: float | None = None, o_inverse_tangency: int | None = None, op_ia_dir_curvature: HybridShapeDirection | None = None, o_curvature_radius: float | None = None):
         """
         .. note::
 
@@ -303,12 +301,11 @@ class HybridShapeSpline(HybridShape):
         :param float o_curvature_radius:
         :return: None
         """
-        return self.com_object.GetPointConstraintExplicit(i_pos, op_ia_dir_tangency.com_object, o_tangency_norm,
-                                                          o_inverse_tangency, op_ia_dir_curvature.com_object,
-                                                          o_curvature_radius)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_point_constraint_from_curve(self, i_pos: int, op_ia_curve_cst: Reference, o_tangency_norm: float,
-                                        o_invert_value: int, o_crv_cst_type: int) -> None:
+        return call_byref_out_method(self, "GetPointConstraintExplicit", 5, i_pos, out_wrappers=(HybridShapeDirection, float, int, HybridShapeDirection, float))
+
+    def get_point_constraint_from_curve(self, i_pos: int, op_ia_curve_cst: Reference | None = None, o_tangency_norm: float | None = None, o_invert_value: int | None = None, o_crv_cst_type: int | None = None):
         """
         .. note::
 
@@ -339,8 +336,9 @@ class HybridShapeSpline(HybridShape):
         :param int o_crv_cst_type:
         :return: None
         """
-        return self.com_object.GetPointConstraintFromCurve(i_pos, op_ia_curve_cst.com_object, o_tangency_norm,
-                                                           o_invert_value, o_crv_cst_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetPointConstraintFromCurve", 4, i_pos, out_wrappers=(Reference, float, int, int))
 
     def get_point_position(self, ip_ia_point: Reference) -> int:
         """

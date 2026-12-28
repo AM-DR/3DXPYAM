@@ -448,7 +448,7 @@ class HybridShapeExtractMulti(HybridShape):
         # # system_service = SystemService(self.application.SystemService)
         # # return system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
 
-    def get_nb_constraints(self, o_nb_constraints: int) -> None:
+    def get_nb_constraints(self, o_nb_constraints: int | None = None):
         """
         .. note::
 
@@ -474,7 +474,9 @@ class HybridShapeExtractMulti(HybridShape):
         :param int o_nb_constraints:
         :return: None
         """
-        return self.com_object.GetNbConstraints(o_nb_constraints)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetNbConstraints", 1, out_wrappers=(int,))
 
     def get_propagation_type(self, i_pos: int) -> int:
         """

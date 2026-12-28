@@ -92,7 +92,7 @@ class DynLicenseSettingAtt(SettingController):
         """
         return self.com_object.GetLicense(i_license)
 
-    def get_license_info(self, i_license: str, io_admin_level: str, io_locked: str) -> bool:
+    def get_license_info(self, i_license: str, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -128,7 +128,9 @@ class DynLicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetLicenseInfo(i_license, io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetLicenseInfo", 2, i_license, is_func=True, out_wrappers=(bool, str, str))
 
     def get_licenses_list(self) -> tuple:
         """
@@ -150,7 +152,7 @@ class DynLicenseSettingAtt(SettingController):
         """
         return self.com_object.GetLicensesList()
 
-    def get_licenses_list_info(self, io_admin_level: str, io_locked: str) -> bool:
+    def get_licenses_list_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -187,7 +189,9 @@ class DynLicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetLicensesListInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetLicensesListInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def set_license(self, i_license: str, i_value: str) -> None:
         """

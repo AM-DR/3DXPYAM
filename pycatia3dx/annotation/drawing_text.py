@@ -525,7 +525,8 @@ class DrawingText(AnyObject):
         :param int i_index:
         :return: AnyObject
         """
-        return self.com_object.GetParameterLink(i_index)
+        raw = self.com_object.GetParameterLink(i_index)
+        return AnyObject(raw) if raw is not None else None
 
     def get_parameter_on_sub_string(self, i_param: int, i_first: int, inb_character: int) -> int:
         """

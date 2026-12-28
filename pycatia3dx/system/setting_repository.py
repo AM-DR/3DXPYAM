@@ -86,7 +86,7 @@ class SettingRepository(SettingController):
         """
         return self.com_object.GetAttrArray(i_attr_name)
 
-    def get_attr_info(self, i_attr_name: str, admin_level: str, locked: str, o_modified: bool) -> None:
+    def get_attr_info(self, i_attr_name: str, admin_level: str | None = None, locked: str | None = None, o_modified: bool | None = None):
         """
         .. note::
 
@@ -156,7 +156,9 @@ class SettingRepository(SettingController):
         :param bool o_modified:
         :return: None
         """
-        return self.com_object.GetAttrInfo(i_attr_name, admin_level, locked, o_modified)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetAttrInfo", 3, i_attr_name, out_wrappers=(str, str, bool))
 
     def put_attr(self, i_attr_name: str, i_attr: CATVariant) -> None:
         """

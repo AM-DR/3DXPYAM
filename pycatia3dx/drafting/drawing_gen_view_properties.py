@@ -878,7 +878,7 @@ class DrawingGenViewProperties(CATBaseDispatch):
 
         self.com_object.WireframeExtractionMode = value
 
-    def retrieve_bck_color_property_for_op(self, ib_is_color_from_3d: bool, op_rgb_values: tuple) -> None:
+    def retrieve_bck_color_property_for_op(self, ib_is_color_from_3d: bool, op_rgb_values: tuple | None = None) -> tuple | None:
         """
         .. note::
 
@@ -887,10 +887,24 @@ class DrawingGenViewProperties(CATBaseDispatch):
                 opRGBValues)
 
         :param bool ib_is_color_from_3d:
-        :param tuple op_rgb_values:
-        :return: None
+        :param tuple | None op_rgb_values:
+        :return: tuple | None
         """
-        return self.com_object.RetrieveBckColorPropertyForOp(ib_is_color_from_3d, op_rgb_values)
+        try:
+            direct = (
+                self.com_object.RetrieveBckColorPropertyForOp(ib_is_color_from_3d)
+                if op_rgb_values is None
+                else self.com_object.RetrieveBckColorPropertyForOp(ib_is_color_from_3d, op_rgb_values)
+            )
+            if isinstance(direct, (list, tuple)):
+                return tuple(direct)
+        except Exception:
+            pass
+        from pycatia3dx.measure._com_arrays import call_array_out_method_with_args
+
+        return call_array_out_method_with_args(
+            self, "RetrieveBckColorPropertyForOp", 3, bool(ib_is_color_from_3d)
+        )
 
     def set_bck_color_property_for_op(self, ib_is_color_from_3d: bool, ip_rgb_values: tuple) -> None:
         """
@@ -904,7 +918,32 @@ class DrawingGenViewProperties(CATBaseDispatch):
         :param tuple ip_rgb_values:
         :return: None
         """
-        return self.com_object.SetBckColorPropertyForOp(ib_is_color_from_3d, ip_rgb_values)
+        vals = tuple(int(v) for v in ip_rgb_values)
+        try:
+            return self.com_object.SetBckColorPropertyForOp(ib_is_color_from_3d, vals)
+        except Exception:
+            from pycatia3dx.measure._com_arrays import _get_application_and_com_object
+            from pycatia3dx.system.enums import CATScriptLanguage
+
+            application, com_obj = _get_application_and_com_object(self)
+            vba_fn = "pycatiaSetBckColorProp"
+            vba_code = f"""
+            Public Function {vba_fn}(target_obj, is3d, r, g, b)
+                Dim rgb_arr(2)
+                rgb_arr(0) = CLng(r)
+                rgb_arr(1) = CLng(g)
+                rgb_arr(2) = CLng(b)
+                target_obj.SetBckColorPropertyForOp CBool(is3d), rgb_arr
+                {vba_fn} = True
+            End Function
+            """
+            application.system_service.evaluate(
+                vba_code,
+                CATScriptLanguage.CATVBScriptLanguage,
+                vba_fn,
+                [com_obj, bool(ib_is_color_from_3d), vals[0], vals[1], vals[2]],
+            )
+            return None
 
     def __repr__(self):
         return "DrawingGenViewProperties()"

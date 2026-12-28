@@ -284,7 +284,7 @@ class HybridShapeConic(HybridShape):
 
         self.com_object.TangentIntPoint = value.com_object if hasattr(value, "com_object") else value
 
-    def get_end_tangent_direction_flag(self, o_orientation: int) -> None:
+    def get_end_tangent_direction_flag(self, o_orientation: int | None = None):
         """
         .. note::
 
@@ -314,7 +314,9 @@ class HybridShapeConic(HybridShape):
         :param int o_orientation:
         :return: None
         """
-        return self.com_object.GetEndTangentDirectionFlag(o_orientation)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetEndTangentDirectionFlag", 1, out_wrappers=(int,))
 
     def get_intermed_tangent(self, i_index_point: int) -> HybridShapeDirection:
         """
@@ -353,7 +355,7 @@ class HybridShapeConic(HybridShape):
         """
         return HybridShapeDirection(self.com_object.GetIntermedTangent(i_index_point))
 
-    def get_intermediate_point(self, i_index_point: int, o_end_point: Reference) -> None:
+    def get_intermediate_point(self, i_index_point: int, o_end_point: Reference | None = None):
         """
         .. note::
 
@@ -386,9 +388,11 @@ class HybridShapeConic(HybridShape):
         :param Reference o_end_point:
         :return: None
         """
-        return self.com_object.GetIntermediatePoint(i_index_point, o_end_point.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_intermediate_tangent_direction_flag(self, i_index_point: int, o_orientation: int) -> None:
+        return call_byref_out_method(self, "GetIntermediatePoint", 1, i_index_point, out_wrappers=(Reference,))
+
+    def get_intermediate_tangent_direction_flag(self, i_index_point: int, o_orientation: int | None = None):
         """
         .. note::
 
@@ -427,9 +431,11 @@ class HybridShapeConic(HybridShape):
         :param int o_orientation:
         :return: None
         """
-        return self.com_object.GetIntermediateTangentDirectionFlag(i_index_point, o_orientation)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_start_tangent_direction_flag(self, o_orientation: int) -> None:
+        return call_byref_out_method(self, "GetIntermediateTangentDirectionFlag", 1, i_index_point, out_wrappers=(int,))
+
+    def get_start_tangent_direction_flag(self, o_orientation: int | None = None):
         """
         .. note::
 
@@ -460,7 +466,9 @@ class HybridShapeConic(HybridShape):
         :param int o_orientation:
         :return: None
         """
-        return self.com_object.GetStartTangentDirectionFlag(o_orientation)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetStartTangentDirectionFlag", 1, out_wrappers=(int,))
 
     def set_end_tangent_direction_flag(self, i_orientation: int) -> None:
         """

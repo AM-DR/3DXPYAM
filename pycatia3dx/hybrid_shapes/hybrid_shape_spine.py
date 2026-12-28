@@ -122,7 +122,7 @@ class HybridShapeSpine(HybridShape):
         """
         return self.com_object.AddSection(i_section.com_object)
 
-    def get_guide(self, i_idx: int, op_ia_guide: Reference) -> None:
+    def get_guide(self, i_idx: int, op_ia_guide: Reference | None = None):
         """
         .. note::
 
@@ -141,7 +141,9 @@ class HybridShapeSpine(HybridShape):
         :param Reference op_ia_guide:
         :return: None
         """
-        return self.com_object.GetGuide(i_idx, op_ia_guide.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetGuide", 1, i_idx, out_wrappers=(Reference,))
 
     def get_number_of_guides(self) -> int:
         """
@@ -177,7 +179,7 @@ class HybridShapeSpine(HybridShape):
         """
         return self.com_object.GetNumberOfSections()
 
-    def get_section(self, i_idx: int, o_section: Reference) -> None:
+    def get_section(self, i_idx: int, o_section: Reference | None = None):
         """
         .. note::
 
@@ -196,7 +198,9 @@ class HybridShapeSpine(HybridShape):
         :param Reference o_section:
         :return: None
         """
-        return self.com_object.GetSection(i_idx, o_section.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetSection", 1, i_idx, out_wrappers=(Reference,))
 
     def modify_guide_curve(self, ip_ia_guide: Reference, ip_ia_new_guide: Reference) -> None:
         """

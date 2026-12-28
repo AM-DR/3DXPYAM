@@ -215,7 +215,7 @@ class HybridShapePointOnPlane(Point):
 
         return Length(self.com_object.YOffset)
 
-    def get_second_direction(self, o_dir_x: float, o_dir_y: float, o_dir_z: float) -> None:
+    def get_second_direction(self, o_dir_x: float | None = None, o_dir_y: float | None = None, o_dir_z: float | None = None):
         """
         .. note::
 
@@ -239,7 +239,9 @@ class HybridShapePointOnPlane(Point):
         :param float o_dir_z:
         :return: None
         """
-        return self.com_object.GetSecondDirection(o_dir_x, o_dir_y, o_dir_z)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetSecondDirection", 3, out_wrappers=(float, float, float))
 
     def set_second_direction(self, i_dir_x: float, i_dir_y: float, i_dir_z: float) -> None:
         """

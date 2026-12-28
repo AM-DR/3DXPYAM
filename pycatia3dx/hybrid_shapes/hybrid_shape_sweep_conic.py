@@ -377,7 +377,7 @@ class HybridShapeSweepConic(HybridShapeSweep):
 
         self.com_object.ThirdGuideCrv = value.com_object if hasattr(value, "com_object") else value
 
-    def get_longitudinal_relimiters(self, op_ia_elem1: Reference, op_ia_elem2: Reference) -> None:
+    def get_longitudinal_relimiters(self, op_ia_elem1: Reference | None = None, op_ia_elem2: Reference | None = None):
         """
         .. note::
 
@@ -395,9 +395,11 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param Reference op_ia_elem2:
         :return: None
         """
-        return self.com_object.GetLongitudinalRelimiters(op_ia_elem1.com_object, op_ia_elem2.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_guides(self, o_num: int) -> None:
+        return call_byref_out_method(self, "GetLongitudinalRelimiters", 2, out_wrappers=(Reference, Reference))
+
+    def get_nb_guides(self, o_num: int | None = None):
         """
         .. note::
 
@@ -409,9 +411,11 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param int o_num:
         :return: None
         """
-        return self.com_object.GetNbGuides(o_num)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_parameter_law(self, o_param_start: float, o_param_end: float, o_law_type: int) -> None:
+        return call_byref_out_method(self, "GetNbGuides", 1, out_wrappers=(int,))
+
+    def get_parameter_law(self, o_param_start: float | None = None, o_param_end: float | None = None, o_law_type: int | None = None):
         """
         .. note::
 
@@ -428,9 +432,11 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param int o_law_type:
         :return: None
         """
-        return self.com_object.GetParameterLaw(o_param_start, o_param_end, o_law_type)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_relimiters(self, op_ia_elem1: Reference, op_orient1: int, op_ia_elem2: Reference, op_orient2: int) -> None:
+        return call_byref_out_method(self, "GetParameterLaw", 3, out_wrappers=(float, float, int))
+
+    def get_relimiters(self, op_ia_elem1: Reference | None = None, op_orient1: int | None = None, op_ia_elem2: Reference | None = None, op_orient2: int | None = None):
         """
         .. note::
 
@@ -460,10 +466,18 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param int op_orient2:
         :return: None
         """
-        return self.com_object.GetRelimiters(op_ia_elem1.com_object, op_orient1, op_ia_elem2.com_object, op_orient2)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_tangency(self, op_ia_elem: Reference, op_ia_angle_start: Angle, op_ia_angle_end: Angle, o_law_type: int,
-                     i_index: int) -> None:
+        return call_byref_out_method(self, "GetRelimiters", 4, out_wrappers=(Reference, int, Reference, int))
+
+    def get_tangency(
+        self,
+        op_ia_elem: Reference | None = None,
+        op_ia_angle_start: Angle | None = None,
+        op_ia_angle_end: Angle | None = None,
+        o_law_type: int | None = None,
+        i_index: int = 1,
+    ):
         """
         .. note::
 
@@ -478,17 +492,46 @@ class HybridShapeSweepConic(HybridShapeSweep):
                     param : oLawType Type of law used for tangency angle from surface or curve reference.
                     param : iIndex Guide curve index : 1 to 5.
 
-        :param Reference op_ia_elem:
-        :param Angle op_ia_angle_start:
-        :param Angle op_ia_angle_end:
-        :param int o_law_type:
+        :param Reference | None op_ia_elem:
+        :param Angle | None op_ia_angle_start:
+        :param Angle | None op_ia_angle_end:
+        :param int | None o_law_type:
         :param int i_index:
-        :return: None
+        :return: tuple[Reference | None, Angle | None, Angle | None, int | None] | None
         """
-        return self.com_object.GetTangency(op_ia_elem.com_object, op_ia_angle_start.com_object,
-                                           op_ia_angle_end.com_object, o_law_type, i_index)
+        from pycatia3dx.system.enums import CATScriptLanguage
 
-    def get_tangency_angle_law_inversion(self, i_index: int, o_inversion: int) -> None:
+        vba_fn = "pycatiaSweepConicGetTangency"
+        vba_code = f"""
+        Public Function {vba_fn}(target_obj, idx)
+            On Error Resume Next
+            Dim o0, o1, o2, o3
+            target_obj.GetTangency o0, o1, o2, o3, CLng(idx)
+            If Err.Number <> 0 Then
+                {vba_fn} = Null
+            Else
+                Dim res(3)
+                If IsObject(o0) Then Set res(0) = o0 Else res(0) = o0
+                If IsObject(o1) Then Set res(1) = o1 Else res(1) = o1
+                If IsObject(o2) Then Set res(2) = o2 Else res(2) = o2
+                res(3) = o3
+                {vba_fn} = res
+            End If
+        End Function
+        """
+        res = self.application.system_service.evaluate(
+            vba_code, CATScriptLanguage.CATVBScriptLanguage, vba_fn, [self.com_object, int(i_index)]
+        )
+        if isinstance(res, (list, tuple)) and len(res) >= 4:
+            return (
+                Reference(res[0]) if res[0] is not None else None,
+                Angle(res[1]) if res[1] is not None else None,
+                Angle(res[2]) if res[2] is not None else None,
+                int(res[3]) if res[3] is not None else None,
+            )
+        return None
+
+    def get_tangency_angle_law_inversion(self, i_index: int, o_inversion: int | None = None):
         """
         .. note::
 
@@ -503,9 +546,16 @@ class HybridShapeSweepConic(HybridShapeSweep):
         :param int o_inversion:
         :return: None
         """
-        return self.com_object.GetTangencyAngleLawInversion(i_index, o_inversion)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_tangency_law(self, op_ia_elem: Reference, op_ia_law: Reference, i_index: int) -> None:
+        return call_byref_out_method(self, "GetTangencyAngleLawInversion", 1, i_index, out_wrappers=(int,))
+
+    def get_tangency_law(
+        self,
+        op_ia_elem: Reference | None = None,
+        op_ia_law: Reference | None = None,
+        i_index: int = 1,
+    ):
         """
         .. note::
 
@@ -518,12 +568,38 @@ class HybridShapeSweepConic(HybridShapeSweep):
                     param : opIALaw Start tangency angle from surface or curve reference.
                     param : iIndex Guide curve index : 1 to 5.
 
-        :param Reference op_ia_elem:
-        :param Reference op_ia_law:
+        :param Reference | None op_ia_elem:
+        :param Reference | None op_ia_law:
         :param int i_index:
-        :return: None
+        :return: tuple[Reference | None, Reference | None] | None
         """
-        return self.com_object.GetTangencyLaw(op_ia_elem.com_object, op_ia_law.com_object, i_index)
+        from pycatia3dx.system.enums import CATScriptLanguage
+
+        vba_fn = "pycatiaSweepConicGetTangencyLaw"
+        vba_code = f"""
+        Public Function {vba_fn}(target_obj, idx)
+            On Error Resume Next
+            Dim o0, o1
+            target_obj.GetTangencyLaw o0, o1, CLng(idx)
+            If Err.Number <> 0 Then
+                {vba_fn} = Null
+            Else
+                Dim res(1)
+                If IsObject(o0) Then Set res(0) = o0 Else res(0) = o0
+                If IsObject(o1) Then Set res(1) = o1 Else res(1) = o1
+                {vba_fn} = res
+            End If
+        End Function
+        """
+        res = self.application.system_service.evaluate(
+            vba_code, CATScriptLanguage.CATVBScriptLanguage, vba_fn, [self.com_object, int(i_index)]
+        )
+        if isinstance(res, (list, tuple)) and len(res) >= 2:
+            return (
+                Reference(res[0]) if res[0] is not None else None,
+                Reference(res[1]) if res[1] is not None else None,
+            )
+        return None
 
     def remove_guide(self, i_index: int) -> None:
         """

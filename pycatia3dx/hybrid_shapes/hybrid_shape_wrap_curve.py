@@ -141,7 +141,7 @@ class HybridShapeWrapCurve(HybridShape):
 
         self.com_object.Surface = value.com_object if hasattr(value, "com_object") else value
 
-    def get_curves(self, i_position: int, o_reference_curve: Reference, o_target_curve: Reference) -> None:
+    def get_curves(self, i_position: int, o_reference_curve: Reference | None = None, o_target_curve: Reference | None = None):
         """
         .. note::
 
@@ -176,7 +176,9 @@ class HybridShapeWrapCurve(HybridShape):
         :param Reference o_target_curve:
         :return: None
         """
-        return self.com_object.GetCurves(i_position, o_reference_curve.com_object, o_target_curve.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetCurves", 2, i_position, out_wrappers=(Reference, Reference))
 
     def get_number_of_curves(self) -> int:
         """
@@ -200,7 +202,7 @@ class HybridShapeWrapCurve(HybridShape):
         """
         return self.com_object.GetNumberOfCurves()
 
-    def get_reference_direction(self, o_direction_type: int, o_direction: HybridShapeDirection) -> None:
+    def get_reference_direction(self, o_direction_type: int | None = None, o_direction: HybridShapeDirection | None = None):
         """
         .. note::
 
@@ -232,9 +234,11 @@ class HybridShapeWrapCurve(HybridShape):
         :param HybridShapeDirection o_direction:
         :return: None
         """
-        return self.com_object.GetReferenceDirection(o_direction_type, o_direction.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_reference_spine(self, o_spine_type: int, o_spine: Reference) -> None:
+        return call_byref_out_method(self, "GetReferenceDirection", 2, out_wrappers=(int, HybridShapeDirection))
+
+    def get_reference_spine(self, o_spine_type: int | None = None, o_spine: Reference | None = None):
         """
         .. note::
 
@@ -264,7 +268,9 @@ class HybridShapeWrapCurve(HybridShape):
         :param Reference o_spine:
         :return: None
         """
-        return self.com_object.GetReferenceSpine(o_spine_type, o_spine.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetReferenceSpine", 2, out_wrappers=(int, Reference))
 
     def insert_curves(self, i_position: int, i_reference_curve: Reference, i_target_curve: Reference) -> None:
         """

@@ -147,7 +147,7 @@ class LicenseSettingAtt(SettingController):
 
         self.com_object.ShowLicense = value
 
-    def get_frequency_info(self, io_admin_level: str, io_locked: str) -> bool:
+    def get_frequency_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -162,7 +162,9 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetFrequencyInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetFrequencyInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def get_license(self, i_license: str) -> str:
         """
@@ -198,7 +200,7 @@ class LicenseSettingAtt(SettingController):
         """
         return self.com_object.GetLicense(i_license)
 
-    def get_license_info(self, i_license: str, io_admin_level: str, io_locked: str) -> bool:
+    def get_license_info(self, i_license: str, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -213,7 +215,9 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetLicenseInfo(i_license, io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetLicenseInfo", 2, i_license, is_func=True, out_wrappers=(bool, str, str))
 
     def get_licenses_list(self, i_default_licenses: int) -> tuple:
         """
@@ -253,7 +257,7 @@ class LicenseSettingAtt(SettingController):
         """
         return self.com_object.GetLicensesList(i_default_licenses)
 
-    def get_licenses_list_info(self, io_admin_level: str, io_locked: str) -> bool:
+    def get_licenses_list_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -290,9 +294,11 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetLicensesListInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nodelock_alert_info(self, io_admin_level: str, io_locked: str) -> bool:
+        return call_byref_out_method(self, "GetLicensesListInfo", 2, is_func=True, out_wrappers=(bool, str, str))
+
+    def get_nodelock_alert_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -307,9 +313,11 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetNodelockAlertInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_server_time_out_info(self, io_admin_level: str, io_locked: str) -> bool:
+        return call_byref_out_method(self, "GetNodelockAlertInfo", 2, is_func=True, out_wrappers=(bool, str, str))
+
+    def get_server_time_out_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -323,9 +331,11 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetServerTimeOutInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_show_license_info(self, io_admin_level: str, io_locked: str) -> bool:
+        return call_byref_out_method(self, "GetServerTimeOutInfo", 2, is_func=True, out_wrappers=(bool, str, str))
+
+    def get_show_license_info(self, io_admin_level: str | None = None, io_locked: str | None = None):
         """
         .. note::
 
@@ -340,7 +350,9 @@ class LicenseSettingAtt(SettingController):
         :param str io_locked:
         :return: bool
         """
-        return self.com_object.GetShowLicenseInfo(io_admin_level, io_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetShowLicenseInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def set_frequency_lock(self, i_lock: bool) -> None:
         """

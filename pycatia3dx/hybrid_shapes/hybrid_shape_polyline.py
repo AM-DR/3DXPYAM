@@ -105,7 +105,7 @@ class HybridShapePolyline(HybridShape):
 
         return self.com_object.NumberOfElements
 
-    def get_element(self, i_position: int, o_element: Reference, o_radius: Length) -> None:
+    def get_element(self, i_position: int, o_element: Reference | None = None, o_radius: Length | None = None):
         """
         .. note::
 
@@ -138,7 +138,9 @@ class HybridShapePolyline(HybridShape):
         :param Length o_radius:
         :return: None
         """
-        return self.com_object.GetElement(i_position, o_element.com_object, o_radius.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetElement", 2, i_position, out_wrappers=(Reference, Length))
 
     def insert_element(self, i_point: Reference, i_position: int) -> None:
         """

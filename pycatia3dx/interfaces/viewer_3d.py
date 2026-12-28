@@ -343,7 +343,7 @@ class Viewer3D(Viewer):
         :return: Viewpoint3D
         """
 
-        return ViewPoint3D(self.com_object.ViewPoint3D)
+        return ViewPoint3D(self.com_object.Viewpoint3D)
 
     @viewpoint_3d.setter
     def viewpoint_3d(self, value: ViewPoint3D):
@@ -351,7 +351,7 @@ class Viewer3D(Viewer):
         :param ViewPoint3D value:
         """
 
-        self.com_object.ViewPoint3D = value.com_object if hasattr(value, "com_object") else value
+        self.com_object.Viewpoint3D = value.com_object if hasattr(value, "com_object") else value
 
     def rotate(self, i_axis: tuple, i_angle: float) -> None:
         """

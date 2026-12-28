@@ -106,7 +106,8 @@ class Measures(Collection):
         :param CATVariant i_index:
         :return: AnyObject
         """
-        return self.com_object.Item(i_index)
+        raw = self.com_object.Item(i_index)
+        return AnyObject(raw) if raw is not None else None
 
     def remove(self, i_index: CATVariant) -> None:
         """

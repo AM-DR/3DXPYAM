@@ -906,36 +906,9 @@ class MeasureItem(AnyObject):
 
         :return: tuple
         """
-        try:
-            direct = self.com_object.GetSelection()
-            if isinstance(direct, (tuple, list)):
-                return tuple(direct)
-        except Exception:
-            pass
-        vba_function_name = "pycatiaGetMeasureItemSelection"
-        vba_code = f"""
-        Public Function pycatiaGetMeasureItemSelection(target_obj)
-            On Error Resume Next
-            Dim out_arr()
-            target_obj.GetSelection out_arr
-            If Err.Number <> 0 Then
-                pycatiaGetMeasureItemSelection = Null
-            Else
-                pycatiaGetMeasureItemSelection = out_arr
-            End If
-        End Function
-        """
-        result = self.application.system_service.evaluate(
-            vba_code,
-            CATScriptLanguage.CATVBScriptLanguage,
-            vba_function_name,
-            [self.com_object],
-        )
-        if isinstance(result, (list, tuple)):
-            if all(item is None for item in result):
-                return None
-            return tuple(result)
-        return None
+        from pycatia3dx.measure._com_arrays import call_variant_out_method
+
+        return call_variant_out_method(self, "GetSelection")
         # vba_function_name = 'get_selection'
         # vba_code = """
         # Public Function get_selection(measure_item)

@@ -13,6 +13,24 @@ from pycatia3dx.interfaces.viewer import Viewer
 from pycatia3dx.system.collection import Collection
 
 
+def _wrap_viewer(raw):
+    try:
+        if hasattr(raw, "Viewpoint3D"):
+            from pycatia3dx.interfaces.viewer_3d import Viewer3D
+
+            return Viewer3D(raw)
+    except Exception:
+        pass
+    try:
+        if hasattr(raw, "Viewpoint2D"):
+            from pycatia3dx.interfaces.viewer_2d import Viewer2D
+
+            return Viewer2D(raw)
+    except Exception:
+        pass
+    return Viewer(raw)
+
+
 class Viewers(Collection):
     """
         .. note::
@@ -69,17 +87,17 @@ class Viewers(Collection):
         :param int i_index:
         :return: Viewer
         """
-        return Viewer(self.com_object.Item(i_index))
+        return _wrap_viewer(self.com_object.Item(i_index))
 
     def __getitem__(self, n: int) -> Viewer:
         if (n + 1) > self.count:
             raise StopIteration
 
-        return Viewer(self.com_object.Item(n + 1))
+        return _wrap_viewer(self.com_object.Item(n + 1))
 
     def __iter__(self) -> Iterator[Viewer]:
         for i in range(self.count):
-            yield Viewer(self.com_object.Item(i + 1))
+            yield _wrap_viewer(self.com_object.Item(i + 1))
 
     def __repr__(self):
         return f'Viewers(name="{self.name}")'

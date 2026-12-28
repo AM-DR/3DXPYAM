@@ -68,7 +68,7 @@ class HybridShapeInverse(HybridShape):
         :param Reference value:
         """
 
-        self.hybrid_shape_inverse.Element = value
+        self.hybrid_shape_inverse.Element = getattr(value, "com_object", value)
 
     @property
     def orientation(self) -> int:

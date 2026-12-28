@@ -149,7 +149,7 @@ class DrawingCoordDim(AnyObject):
 
         self.com_object.y = value
 
-    def get_coord_values(self, o_type: int, o_x: float, o_y: float, o_z: float) -> None:
+    def get_coord_values(self, o_type: int | None = None, o_x: float | None = None, o_y: float | None = None, o_z: float | None = None):
         """
         .. note::
 
@@ -181,7 +181,9 @@ class DrawingCoordDim(AnyObject):
         :param float o_z:
         :return: None
         """
-        return self.com_object.GetCoordValues(o_type, o_x, o_y, o_z)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetCoordValues", 4, out_wrappers=(int, float, float, float))
 
     def __repr__(self):
         return f'DrawingCoordDim(name="{self.name}")'

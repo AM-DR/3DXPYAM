@@ -470,7 +470,7 @@ class AxisSystem(AnyObject):
 
         self.com_object.ZAxisType = value
 
-    def get_euler_angles(self, o_first_angle: Angle, o_second_angle: Angle, third_angle: Angle) -> None:
+    def get_euler_angles(self, o_first_angle: Angle | None = None, o_second_angle: Angle | None = None, third_angle: Angle | None = None):
         """
         .. note::
 
@@ -486,8 +486,9 @@ class AxisSystem(AnyObject):
         :param Angle third_angle:
         :return: None
         """
-        return self.com_object.GetEulerAngles(o_first_angle.com_object, o_second_angle.com_object,
-                                              third_angle.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetEulerAngles", 3, out_wrappers=(Angle, Angle, Angle))
 
     def get_origin(self) -> tuple:
         """

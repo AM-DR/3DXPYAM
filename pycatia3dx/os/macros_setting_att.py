@@ -45,7 +45,7 @@ class MacrosSettingAtt(SettingController):
         """
         return self.com_object.GetDefaultMacroLibraries()
 
-    def get_default_macro_libraries_info(self, admin_level: str, o_locked: str) -> bool:
+    def get_default_macro_libraries_info(self, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -76,7 +76,9 @@ class MacrosSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetDefaultMacroLibrariesInfo(admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetDefaultMacroLibrariesInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def get_external_references(self) -> tuple:
         """
@@ -90,7 +92,7 @@ class MacrosSettingAtt(SettingController):
         """
         return self.com_object.GetExternalReferences()
 
-    def get_external_references_info(self, admin_level: str, o_locked: str) -> bool:
+    def get_external_references_info(self, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -121,7 +123,9 @@ class MacrosSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetExternalReferencesInfo(admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetExternalReferencesInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def get_language_editor(self, i_language: int) -> str:
         """
@@ -136,7 +140,7 @@ class MacrosSettingAtt(SettingController):
         """
         return self.com_object.GetLanguageEditor(i_language)
 
-    def get_language_editor_info(self, admin_level: str, o_locked: str) -> bool:
+    def get_language_editor_info(self, admin_level: str | None = None, o_locked: str | None = None):
         """
         .. note::
 
@@ -167,7 +171,9 @@ class MacrosSettingAtt(SettingController):
         :param str o_locked:
         :return: bool
         """
-        return self.com_object.GetLanguageEditorInfo(admin_level, o_locked)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetLanguageEditorInfo", 2, is_func=True, out_wrappers=(bool, str, str))
 
     def set_default_macro_libraries(self, i_libraries: tuple) -> None:
         """

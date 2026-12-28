@@ -205,7 +205,7 @@ class HybridShapeLawDistProj(HybridShape):
 
         self.com_object.Scaling = value
 
-    def get_applied_unit_symbol(self, o_symbol: str) -> None:
+    def get_applied_unit_symbol(self, o_symbol: str | None = None):
         """
         .. note::
 
@@ -228,9 +228,11 @@ class HybridShapeLawDistProj(HybridShape):
         :param str o_symbol:
         :return: None
         """
-        return self.com_object.GetAppliedUnitSymbol(o_symbol)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_measure_unit_symbol(self, o_symbol: str) -> None:
+        return call_byref_out_method(self, "GetAppliedUnitSymbol", 1, out_wrappers=(str,))
+
+    def get_measure_unit_symbol(self, o_symbol: str | None = None):
         """
         .. note::
 
@@ -253,7 +255,9 @@ class HybridShapeLawDistProj(HybridShape):
         :param str o_symbol:
         :return: None
         """
-        return self.com_object.GetMeasureUnitSymbol(o_symbol)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetMeasureUnitSymbol", 1, out_wrappers=(str,))
 
     def get_plane_normal(self) -> tuple:
         """

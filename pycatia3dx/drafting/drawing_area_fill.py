@@ -88,7 +88,7 @@ class DrawingAreaFill(AnyObject):
 
         self.com_object.DisplayAtTrueDepth = value
 
-    def get_characteristics(self, o_number_of_contour: int, o_number_of_points: int) -> None:
+    def get_characteristics(self, o_number_of_contour: int | None = None, o_number_of_points: int | None = None):
         """
         .. note::
 
@@ -117,7 +117,9 @@ class DrawingAreaFill(AnyObject):
         :param int o_number_of_points:
         :return: None
         """
-        return self.com_object.GetCharacteristics(o_number_of_contour, o_number_of_points)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetCharacteristics", 2, out_wrappers=(int, int))
 
     def get_points(self) -> tuple:
         """

@@ -750,7 +750,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         """
         return Angle(self.com_object.GetAngleRef(ii))
 
-    def get_fitting_points(self, op_ia_elem_a: Reference, op_ia_elem_b: Reference) -> None:
+    def get_fitting_points(self, op_ia_elem_a: Reference | None = None, op_ia_elem_b: Reference | None = None):
         """
         .. note::
 
@@ -765,9 +765,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference op_ia_elem_b:
         :return: None
         """
-        return self.com_object.GetFittingPoints(op_ia_elem_a.com_object, op_ia_elem_b.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_longitudinal_relimiters(self, op_ia_elem_a: Reference, op_ia_elem_b: Reference) -> None:
+        return call_byref_out_method(self, "GetFittingPoints", 2, out_wrappers=(Reference, Reference))
+
+    def get_longitudinal_relimiters(self, op_ia_elem_a: Reference | None = None, op_ia_elem_b: Reference | None = None):
         """
         .. note::
 
@@ -785,9 +787,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param Reference op_ia_elem_b:
         :return: None
         """
-        return self.com_object.GetLongitudinalRelimiters(op_ia_elem_a.com_object, op_ia_elem_b.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_angle(self, o_ang: int) -> None:
+        return call_byref_out_method(self, "GetLongitudinalRelimiters", 2, out_wrappers=(Reference, Reference))
+
+    def get_nb_angle(self, o_ang: int | None = None):
         """
         .. note::
 
@@ -799,9 +803,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param int o_ang:
         :return: None
         """
-        return self.com_object.GetNbAngle(o_ang)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_guide(self, o_num: int) -> None:
+        return call_byref_out_method(self, "GetNbAngle", 1, out_wrappers=(int,))
+
+    def get_nb_guide(self, o_num: int | None = None):
         """
         .. note::
 
@@ -813,9 +819,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param int o_num:
         :return: None
         """
-        return self.com_object.GetNbGuide(o_num)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_pos_angle(self, o_pos_ang: int) -> None:
+        return call_byref_out_method(self, "GetNbGuide", 1, out_wrappers=(int,))
+
+    def get_nb_pos_angle(self, o_pos_ang: int | None = None):
         """
         .. note::
 
@@ -828,9 +836,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param int o_pos_ang:
         :return: None
         """
-        return self.com_object.GetNbPosAngle(o_pos_ang)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_nb_pos_coord(self, o_pos_coord: int) -> None:
+        return call_byref_out_method(self, "GetNbPosAngle", 1, out_wrappers=(int,))
+
+    def get_nb_pos_coord(self, o_pos_coord: int | None = None):
         """
         .. note::
 
@@ -843,7 +853,9 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param int o_pos_coord:
         :return: None
         """
-        return self.com_object.GetNbPosCoord(o_pos_coord)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetNbPosCoord", 1, out_wrappers=(int,))
 
     def get_pos_angle(self, ii: int) -> Angle:
         """
@@ -985,7 +997,7 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         """
         return self.com_object.GetPosSwapAxes(ii)
 
-    def get_relimiters(self, op_ia_elem1: Reference, op_orient1: int, op_ia_elem2: Reference, op_orient2: int) -> None:
+    def get_relimiters(self, op_ia_elem1: Reference | None = None, op_orient1: int | None = None, op_ia_elem2: Reference | None = None, op_orient2: int | None = None):
         """
         .. note::
 
@@ -1015,9 +1027,11 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param int op_orient2:
         :return: None
         """
-        return self.com_object.GetRelimiters(op_ia_elem1.com_object, op_orient1, op_ia_elem2.com_object, op_orient2)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def is_sketch_axis_used_as_default(self, o_boolean: bool) -> None:
+        return call_byref_out_method(self, "GetRelimiters", 4, out_wrappers=(Reference, int, Reference, int))
+
+    def is_sketch_axis_used_as_default(self, o_boolean: bool | None = None):
         """
         .. note::
 
@@ -1032,7 +1046,9 @@ class HybridShapeSweepExplicit(HybridShapeSweep):
         :param bool o_boolean:
         :return: None
         """
-        return self.com_object.IsSketchAxisUsedAsDefault(o_boolean)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "IsSketchAxisUsedAsDefault", 1, out_wrappers=(bool,))
 
     def remove_angle(self) -> None:
         """

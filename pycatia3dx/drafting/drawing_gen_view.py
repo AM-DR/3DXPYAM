@@ -674,7 +674,7 @@ class DrawingGenView(AnyObject):
         """
         return AnyObject(self.com_object.GetAssociatedRootProduct())
 
-    def get_axis_system(self, o_product: AnyObject, o_axis_systeme: AnyObject) -> None:
+    def get_axis_system(self, o_product: AnyObject | None = None, o_axis_systeme: AnyObject | None = None):
         """
         .. note::
 
@@ -693,7 +693,9 @@ class DrawingGenView(AnyObject):
         :param AnyObject o_axis_systeme:
         :return: None
         """
-        return self.com_object.GetAxisSystem(o_product.com_object, o_axis_systeme.com_object)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetAxisSystem", 2, out_wrappers=(AnyObject, AnyObject))
 
     def get_link(self, i_index_link: int, o_info_on_view_link: tuple | None = None) -> tuple | None:
         """

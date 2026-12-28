@@ -329,7 +329,7 @@ class CircPattern(Pattern):
         # system_service = SystemService(self.application.SystemService)
         # return system_service.evaluate(vba_code, 0, vba_function_name, [self.com_object])
 
-    def get_stagger_pattern_choice(self, o_stagger_patt_choice: bool) -> None:
+    def get_stagger_pattern_choice(self, o_stagger_patt_choice: bool | None = None):
         """
         .. note::
 
@@ -348,9 +348,11 @@ class CircPattern(Pattern):
         :param bool o_stagger_patt_choice:
         :return: None
         """
-        return self.com_object.GetStaggerPatternChoice(o_stagger_patt_choice)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
 
-    def get_stagger_step_value(self, o_stagger_angle: float) -> None:
+        return call_byref_out_method(self, "GetStaggerPatternChoice", 1, out_wrappers=(bool,))
+
+    def get_stagger_step_value(self, o_stagger_angle: float | None = None):
         """
         .. note::
 
@@ -361,7 +363,9 @@ class CircPattern(Pattern):
         :param float o_stagger_angle:
         :return: None
         """
-        return self.com_object.GetStaggerStepValue(o_stagger_angle)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "GetStaggerStepValue", 1, out_wrappers=(float,))
 
     def set_instance_angular_spacing(self, i_instance_number: int, i_angular_spacing: float) -> None:
         """

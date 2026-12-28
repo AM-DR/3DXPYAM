@@ -56,8 +56,22 @@ class Window(AnyObject):
 
         :return: Viewer
         """
+        raw = self.com_object.ActiveViewer
+        try:
+            if hasattr(raw, "Viewpoint3D"):
+                from pycatia3dx.interfaces.viewer_3d import Viewer3D
 
-        return Viewer(self.com_object.ActiveViewer)
+                return Viewer3D(raw)
+        except Exception:
+            pass
+        try:
+            if hasattr(raw, "Viewpoint2D"):
+                from pycatia3dx.interfaces.viewer_2d import Viewer2D
+
+                return Viewer2D(raw)
+        except Exception:
+            pass
+        return Viewer(raw)
 
     @property
     def caption(self) -> str:

@@ -62,7 +62,7 @@ class PLMPropagateService(Service):
         """
         return self.com_object.Save()
 
-    def get_last_error(self, o_error_message: str, o_error_code: int) -> None:
+    def get_last_error(self, o_error_message: str | None = None, o_error_code: int | None = None):
         """
         .. note::
 
@@ -83,7 +83,9 @@ class PLMPropagateService(Service):
         :param int o_error_code:
         :return: None
         """
-        return self.com_object.getLastError(o_error_message, o_error_code)
+        from pycatia3dx.measure._com_arrays import call_byref_out_method
+
+        return call_byref_out_method(self, "getLastError", 2, out_wrappers=(str, int))
 
     def __repr__(self):
         return f'PLMPropagateService(name="{self.name}")'
