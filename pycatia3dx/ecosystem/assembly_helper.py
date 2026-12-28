@@ -1366,11 +1366,25 @@ class AssemblyAutomation:
             pass
         return "plane"
 
-    def _promote_brep_to_named_extract(self, comp: dict[str, Any], geom_obj: Any, geom_name: str) -> str | None:
+    def _promote_brep_to_named_extract(
+        self,
+        comp: dict[str, Any],
+        geom_obj: Any,
+        geom_name: str,
+        *,
+        as_axis: bool = False,
+    ) -> str | None:
         """
         Promote a transient B-Rep ``Reference`` (``Selection_RSur:...`` / ``Selection_WireREdge:...``)
-        into a persistent named ``HybridShapeExtract`` inside ``Assembly_Mate_Refs`` so
+        into a persistent named GSD feature inside ``Assembly_Mate_Refs`` so
         3DEXPERIENCE ``AssemblyConstraints.Add`` resolves and solves the exact face/edge cleanly.
+
+        When ``as_axis=True`` (for cylindrical faces or circular edges used in coaxial /
+        line-based mates like ``coincidence``, ``revolute``, ``cylindrical``, ``offset``,
+        ``angle``, ``parallelism``, ``perpendicularity``), creates a parametric 1D
+        ``HybridShapeAxisLine`` via ``add_new_axis_line`` instead of a surface extract.
+        This avoids CATIA's overconstraint error when mating cylinders of different radii
+        (e.g., clearance fits between a shaft and bore).
         """
         part = comp.get("part")
         if part is None:
@@ -1383,10 +1397,11 @@ class AssemblyAutomation:
         if hsf is None or hbs is None:
             return None
 
-        # Cache per (part_com_id, geom_name) to avoid duplicate extracts for the same face/edge
+        # Cache per (stable_part_key, geom_name, as_axis) to avoid duplicate extracts
         if not hasattr(self, "_brep_extract_cache"):
-            self._brep_extract_cache: dict[tuple[int, str], str] = {}
-        cache_key = (id(unwrap_com_arg(part)), geom_name)
+            self._brep_extract_cache: dict[tuple[str, str, bool], str] = {}
+        part_key = str(comp.get("part_number") or comp.get("path") or id(unwrap_com_arg(part)))
+        cache_key = (part_key, geom_name, bool(as_axis))
         cached = self._brep_extract_cache.get(cache_key)
         if cached:
             return cached
@@ -1408,35 +1423,66 @@ class AssemblyAutomation:
                 ext.propagation_type = 3  # no propagation (single face/edge)
             except Exception:
                 pass
+
             feat_idx = _coll_count(getattr(hb, "hybrid_shapes", None)) + 1
-            feat_name = f"MateRef_{feat_idx}"
-            ext.name = feat_name
+            ext_name = f"MateRef_{feat_idx}"
+            ext.name = ext_name
             hb.append_hybrid_shape(ext)
+
+            target_feat = ext
+            created_feats = [ext]
+            if as_axis and hasattr(hsf, "add_new_axis_line"):
+                try:
+                    part.update()
+                    ext_ref = part.create_reference_from_object(ext)
+                    ax = hsf.add_new_axis_line(ext_ref)
+                    ax_idx = _coll_count(getattr(hb, "hybrid_shapes", None)) + 1
+                    ax_name = f"MateAxis_{ax_idx}"
+                    ax.name = ax_name
+                    hb.append_hybrid_shape(ax)
+                    target_feat = ax
+                    created_feats.append(ax)
+                except Exception:
+                    target_feat = ext
+
+            try:
+                part.in_work_object = part.main_body
+            except Exception:
+                pass
             part.update()
-            # Best-effort hide the helper extract set so the 3D viewport stays clean
+            actual_name = _obj_name(target_feat) or (ax_name if target_feat is not ext else ext_name)
+            # Best-effort hide the helper set and created features so 3D viewports stay clean
             try:
                 sel = self.editor.selection
                 sel.clear()
                 sel.add(hb)
+                for feat in created_feats:
+                    sel.add(feat)
                 sel.vis_properties.set_show(1)
                 sel.clear()
             except Exception:
                 pass
-            actual_name = _obj_name(ext) or feat_name
             self._brep_extract_cache[cache_key] = actual_name
             return actual_name
         except Exception:
             return None
 
-    def _format_geom_path(self, comp: dict[str, Any], geom_obj: Any, *, is_publication: bool = False) -> Any:
+    def _format_geom_path(
+        self,
+        comp: dict[str, Any],
+        geom_obj: Any,
+        *,
+        is_publication: bool = False,
+        as_axis: bool = False,
+    ) -> Any:
         """
         Format a CATIA 3DEXPERIENCE ``AssemblyConstraints.Add`` geometry path string:
 
         - Publication: ``"<InstancePath>/<PublicationName>"``
         - Named feature (origin plane, GSD plane/line/extract): ``"<InstancePath>/<RepInstanceName>/<Name>"``
         - Transient B-Rep ``Reference`` (``Selection_RSur:...``): automatically promoted
-          to a named ``HybridShapeExtract`` inside ``Assembly_Mate_Refs`` so the CATIA
-          constraint solver binds to the exact face/edge without corrupting the solver.
+          to a named ``HybridShapeAxisLine`` (when ``as_axis=True``) or ``HybridShapeExtract``
+          inside ``Assembly_Mate_Refs`` so the CATIA constraint solver resolves and solves cleanly.
 
         Falls back to ``compose_link(comp, geom_obj)`` only when no name can be read.
         """
@@ -1468,7 +1514,7 @@ class AssemblyAutomation:
                     continue
 
         if geom_name.startswith(("Selection_", "RSur:", "REdge:", "WireREdge:", "FSur:", "FEdge:")):
-            promoted = self._promote_brep_to_named_extract(comp, geom_obj, geom_name)
+            promoted = self._promote_brep_to_named_extract(comp, geom_obj, geom_name, as_axis=as_axis)
             if promoted:
                 geom_name = promoted
 
@@ -1480,7 +1526,13 @@ class AssemblyAutomation:
             return f"{inst_path}/{geom_name}"
         return self.compose_link(comp, geom_obj)
 
-    def _resolve_mate_geom(self, inst_ref: Any, geom: Any) -> tuple[dict[str, Any], Any, str]:
+    def _resolve_mate_geom(
+        self,
+        inst_ref: Any,
+        geom: Any,
+        *,
+        prefer_axis_for_cylinder: bool = True,
+    ) -> tuple[dict[str, Any], Any, str]:
         """Resolve a mate geometry into ``(comp_dict, catia_geom_path_str, kind_hint)``."""
         from pycatia3dx.product_structure_client.vpm_publication import VPMPublication
 
@@ -1501,19 +1553,23 @@ class AssemblyAutomation:
                     if str(sel_kw.get("surface_type", "")).lower() == "cylinder"
                     else self._classify_ref_kind(comp, face)
                 )
-                return comp, self._format_geom_path(comp, face), kind_hint
+                as_ax = prefer_axis_for_cylinder and kind_hint in ("cylinder", "circle")
+                return comp, self._format_geom_path(comp, face, as_axis=as_ax), kind_hint
             if "edge" in geom and isinstance(geom["edge"], dict):
                 sel_kw = dict(geom["edge"])
                 edge = self.find_edge(comp, **sel_kw)
                 if edge is None:
                     raise LookupError(f"Edge selector {sel_kw!r} matched no edge on {comp['path']!r}.")
                 kind_hint = "line" if str(sel_kw.get("curve_type", "")).lower() == "line" else "circle"
-                return comp, self._format_geom_path(comp, edge), kind_hint
+                as_ax = prefer_axis_for_cylinder and kind_hint == "circle"
+                return comp, self._format_geom_path(comp, edge, as_axis=as_ax), kind_hint
             # Direct face selector dict shorthand
             face = self.find_face(comp, **geom)
             if face is None:
                 raise LookupError(f"Geometry selector {geom!r} matched nothing on {comp['path']!r}.")
-            return comp, self._format_geom_path(comp, face), self._classify_ref_kind(comp, face)
+            kind_hint = self._classify_ref_kind(comp, face)
+            as_ax = prefer_axis_for_cylinder and kind_hint in ("cylinder", "circle")
+            return comp, self._format_geom_path(comp, face, as_axis=as_ax), kind_hint
 
         if isinstance(geom, str):
             raw_s = geom.strip()
@@ -1537,7 +1593,8 @@ class AssemblyAutomation:
             return comp, self._format_geom_path(comp, geom, is_publication=True), "plane"
 
         kind_hint = self._classify_ref_kind(comp, geom)
-        return comp, self._format_geom_path(comp, geom), kind_hint
+        as_ax = prefer_axis_for_cylinder and kind_hint in ("cylinder", "circle")
+        return comp, self._format_geom_path(comp, geom, as_axis=as_ax), kind_hint
 
     @staticmethod
     def _set_constraint_orientation(cst: Any, orientation: int | str | None) -> None:
@@ -1681,8 +1738,8 @@ class AssemblyAutomation:
         """
         from pycatia3dx.eng_connection.enums import CatAssemblyConstraintType, CatEngConnectionType
 
-        c1, link1, k1 = self._resolve_mate_geom(inst1, geom1)
-        c2, link2, k2 = self._resolve_mate_geom(inst2, geom2)
+        c1, link1, k1 = self._resolve_mate_geom(inst1, geom1, prefer_axis_for_cylinder=False)
+        c2, link2, k2 = self._resolve_mate_geom(inst2, geom2, prefer_axis_for_cylinder=False)
         p1, p2 = c1["path"], c2["path"]
 
         if k1 == "cylinder" and k2 == "cylinder":
@@ -1883,20 +1940,22 @@ class AssemblyAutomation:
         axis2: Any,
         face2: Any,
         *,
+        orientation: int | str | None = None,
         name: str | None = None,
     ) -> dict[str, Any]:
         """Create a revolute joint (coincident axes + planar contact)."""
         from pycatia3dx.eng_connection.enums import CatAssemblyConstraintType, CatEngConnectionType
 
-        c1, l_axis1, _ = self._resolve_mate_geom(inst1, axis1)
-        _, l_face1, _ = self._resolve_mate_geom(c1, face1)
-        c2, l_axis2, _ = self._resolve_mate_geom(inst2, axis2)
-        _, l_face2, _ = self._resolve_mate_geom(c2, face2)
+        c1, l_axis1, _ = self._resolve_mate_geom(inst1, axis1, prefer_axis_for_cylinder=True)
+        _, l_face1, _ = self._resolve_mate_geom(c1, face1, prefer_axis_for_cylinder=False)
+        c2, l_axis2, _ = self._resolve_mate_geom(inst2, axis2, prefer_axis_for_cylinder=True)
+        _, l_face2, _ = self._resolve_mate_geom(c2, face2, prefer_axis_for_cylinder=False)
         p1, p2 = c1["path"], c2["path"]
 
         conn = self._create_connection(CatEngConnectionType.catRevolute, [p1, p2], name=name)
         cst_ax = conn.assembly_constraints.add(CatAssemblyConstraintType.catCoincidenceLineLine, [l_axis1, l_axis2])
         cst_fc = conn.assembly_constraints.add(CatAssemblyConstraintType.catContactPlanePlane, [l_face1, l_face2])
+        self._set_constraint_orientation(cst_fc, orientation)
         return {
             "type": "revolute",
             "connection": conn,

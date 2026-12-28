@@ -1253,6 +1253,68 @@ class TestTransformMathAndAssemblyAutomation(unittest.TestCase):
         sf.add_new_draft(f_ref, n_ref, 0, None, 0.0, 0.0, 1.0, 0, 5.0, 0)
         self.assertIsNone(sf_com.AddNewDraft.call_args.args[3])
 
+    def test_cylindrical_brep_promotes_to_axis_line_for_coaxial_mates(self):
+        from pycatia3dx.eng_connection.enums import CatAssemblyConstraintOption
+        from pycatia3dx.measure.enums import CATMeasurableType
+
+        env = self._build_mock_assembly_env()
+        asm = env["asm"]
+
+        fake_hb = MagicMock()
+        fake_hb.name = "Assembly_Mate_Refs"
+        fake_hb.hybrid_shapes.count = 0
+        fake_ext = MagicMock()
+        fake_ext.name = "MateRef_1"
+        fake_ax = MagicMock()
+        fake_ax.name = "MateAxis_2"
+
+        part_mock = MagicMock()
+        part_mock.com_object = object()
+        part_mock.hybrid_bodies.count = 0
+        part_mock.hybrid_bodies.add.return_value = fake_hb
+        part_mock.hybrid_shape_factory.add_new_extract.return_value = fake_ext
+        part_mock.hybrid_shape_factory.add_new_axis_line.return_value = fake_ax
+        part_mock.create_reference_from_object.return_value = MagicMock(com_object=object())
+
+        base_comp = asm.resolve_instance("BasePlate.1")
+        base_comp["part"] = part_mock
+        base_comp["rep_instance"] = MagicMock(name="RepInst")
+        base_comp["rep_instance"].name = "3DShape.1"
+
+        cyl_ref = MagicMock()
+        cyl_ref.display_name = "Selection_RSur:(Face:(Brp:(Pocket.1;0:(Brp:(Sketch.2;1)))))"
+        cyl_ref.com_object = object()
+
+        class _CylMeas:
+            def get_radius(self):
+                return 16.0
+
+        env["ms_svc"].get_measurable.side_effect = lambda _r, mt: (
+            _CylMeas() if mt == CATMeasurableType.CAAMeasurableCylinder else MagicMock(side_effect=RuntimeError)
+        )
+
+        # Coaxial / line-based resolution promotes cylindrical face -> HybridShapeAxisLine (MateAxis_*)
+        _, ax_path, kind_ax = asm._resolve_mate_geom(base_comp, cyl_ref, prefer_axis_for_cylinder=True)
+        self.assertEqual(kind_ax, "cylinder")
+        self.assertEqual(ax_path, "BasePlate.1/3DShape.1/MateAxis_1")
+        part_mock.hybrid_shape_factory.add_new_axis_line.assert_called_once()
+
+        # Surface contact resolution keeps surface extract (MateRef_*)
+        _, surf_path, kind_sf = asm._resolve_mate_geom(base_comp, cyl_ref, prefer_axis_for_cylinder=False)
+        self.assertEqual(kind_sf, "cylinder")
+        self.assertEqual(surf_path, "BasePlate.1/3DShape.1/MateRef_1")
+
+        # revolute supports explicit orientation on planar contact constraint
+        rev = asm.revolute(
+            "BasePlate.1", "TopFace", "xy", "ShaftPin.1", "Axis", "yz",
+            orientation="opposite",
+            name="Rev_Orient",
+        )
+        self.assertEqual(
+            rev["constraints"][1].com_object.set_option_calls,
+            [(1, int(CatAssemblyConstraintOption.catOptionOppositeOrientation))],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

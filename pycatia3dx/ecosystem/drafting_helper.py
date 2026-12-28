@@ -185,10 +185,33 @@ class TechnicalDrawingBuilder:
         scale_label: str = "1:1",
         paper_label: str = "A4",
         sheet_number: str = "1/1",
-        note: str = "Generated with 3DXPYAM (pycatia3dx)",
+        note: str | None = None,
         first_angle: bool = True,
+        language: str = "en",
     ) -> None:
-        """Draw an ISO frame, zone grid (D-C-B-A / 4-3-2-1), and title block in the Background View."""
+        """Draw an ISO frame, zone grid (D-C-B-A / 4-3-2-1), and title block in the Background View.
+
+        ``language`` accepts ``"en"`` (default) or ``"fr"`` for French ISO title-block labels.
+        """
+        lang = str(language or "en").strip().lower()
+        if lang.startswith("fr"):
+            lbl_designed = "DESSINÉ PAR :"
+            lbl_checked = "VÉRIFIÉ PAR :"
+            lbl_date = "DATE :"
+            lbl_size = "FORMAT"
+            lbl_scale = "ÉCHELLE"
+            lbl_sheet = "FEUILLE"
+            default_note = "Généré avec 3DXPYAM (pycatia3dx)"
+        else:
+            lbl_designed = "DESIGNED BY:"
+            lbl_checked = "CHECKED BY:"
+            lbl_date = "DATE:"
+            lbl_size = "SIZE"
+            lbl_scale = "SCALE"
+            lbl_sheet = "SHEET"
+            default_note = "Generated with 3DXPYAM (pycatia3dx)"
+        resolved_note = default_note if note is None else note
+
         bg_view = self._get_builtin_view(2, "View.2")
         bg_view.activate()
         f_bg = bg_view.factory_2d
@@ -253,15 +276,15 @@ class TechnicalDrawingBuilder:
             _add_poly(f_bg, [(sx + 11.0, sy - 2.0), (sx + 17.0, sy - 3.5), (sx + 17.0, sy + 3.5), (sx + 11.0, sy + 2.0)], closed=True, bucket=thin)
 
         # Texts (generous padding so no text clips cell borders)
-        _add_text(t_bg, "DESIGNED BY:", tx0 + 2.0, ty1 - 1.4, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
+        _add_text(t_bg, lbl_designed, tx0 + 2.0, ty1 - 1.4, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
         if author:
             _add_text(t_bg, author, tx0 + 22.5, ty1 - 7.0, size=2.4)
         if date_str:
-            _add_text(t_bg, f"DATE: {date_str}", tx0 + 2.0, ty0 + 36.2, size=1.6, anchor=CatTextAnchorPosition.catBottomLeft)
-        _add_text(t_bg, "CHECKED BY:", tx0 + 2.0, ty0 + 33.8, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
-        _add_text(t_bg, "SIZE", tx0 + 9.0, ty0 + 19.6, size=1.5)
+            _add_text(t_bg, f"{lbl_date} {date_str}", tx0 + 2.0, ty0 + 36.2, size=1.6, anchor=CatTextAnchorPosition.catBottomLeft)
+        _add_text(t_bg, lbl_checked, tx0 + 2.0, ty0 + 33.8, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
+        _add_text(t_bg, lbl_size, tx0 + 9.0, ty0 + 19.6, size=1.5)
         _add_text(t_bg, paper_label, tx0 + 9.0, ty0 + 14.3, size=3.0, bold=True)
-        _add_text(t_bg, "SCALE", tx0 + 9.0, ty0 + 8.6, size=1.5)
+        _add_text(t_bg, lbl_scale, tx0 + 9.0, ty0 + 8.6, size=1.5)
         _add_text(t_bg, scale_label, tx0 + 9.0, ty0 + 3.4, size=2.8, bold=True)
 
         title_cx = (c1 + c2) / 2.0
@@ -269,10 +292,10 @@ class TechnicalDrawingBuilder:
         _add_text(t_bg, title, title_cx, ty0 + 35.0, size=title_size, bold=True)
         if organization:
             _add_text(t_bg, organization, title_cx, ty0 + 16.5, size=3.2)
-        _add_text(t_bg, "SHEET", c2 - 11.0, ty0 + 8.6, size=1.5)
+        _add_text(t_bg, lbl_sheet, c2 - 11.0, ty0 + 8.6, size=1.5)
         _add_text(t_bg, sheet_number, c2 - 11.0, ty0 + 3.4, size=2.6)
-        if note:
-            _add_text(t_bg, note, (c1 + (c2 - 22.0)) / 2.0, ty0 + 5.5, size=1.9)
+        if resolved_note:
+            _add_text(t_bg, resolved_note, (c1 + (c2 - 22.0)) / 2.0, ty0 + 5.5, size=1.9)
 
         # Revision rows
         for k, lettre in enumerate(["A", "B", "C", "D", "E", "F", "G"]):
