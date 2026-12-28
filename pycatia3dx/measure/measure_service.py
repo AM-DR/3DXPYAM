@@ -67,10 +67,13 @@ class MeasureService(Service):
         :return: MeasureBetween
         """
 
-        i_first_selections = tuple(selection.com_object for selection in i_first_selections)
-        i_second_selections = tuple(selection.com_object for selection in i_second_selections)
+        raw_first = tuple(getattr(s, "com_object", s) for s in i_first_selections)
+        raw_second = tuple(getattr(s, "com_object", s) for s in i_second_selections)
 
-        return MeasureBetween(self.com_object.GetMeasureBetween(i_first_selections, i_second_selections))
+        mb = MeasureBetween(self.com_object.GetMeasureBetween(raw_first, raw_second))
+        mb._cached_first_selection = tuple(i_first_selections)
+        mb._cached_second_selection = tuple(i_second_selections)
+        return mb
 
     def get_measure_item(self, i_selections: tuple) -> MeasureItem:
         """
@@ -99,9 +102,11 @@ class MeasureService(Service):
         :param tuple i_selections:
         :return: MeasureItem
         """
-        i_selections = tuple(selection.com_object for selection in i_selections)
+        raw_sels = tuple(getattr(s, "com_object", s) for s in i_selections)
 
-        return MeasureItem(self.com_object.GetMeasureItem(i_selections))
+        mi = MeasureItem(self.com_object.GetMeasureItem(raw_sels))
+        mi._cached_selection = tuple(i_selections)
+        return mi
 
     def __repr__(self):
         return f'MeasureService(name="{self.name}")'

@@ -1540,9 +1540,13 @@ class TestCorePackage(unittest.TestCase):
         m_com.Item.return_value = raw_p
         self.assertIsInstance(Measures(m_com).item(1), AnyObject)
 
-        # Guard: on R2027x (release >= 429), open_part_in_physical_product NEVER calls PLMCreate("3DPart")
-        # and _ensure_prd_workbench skips leaf 3DPart windows (rep_instances.count > 0)
-        from pycatia3dx.ecosystem.core_helpers import _ensure_prd_workbench, open_part_in_physical_product
+        # Guard: on R2027x (release >= 429), open_part_in_physical_product NEVER calls PLMCreate("3DPart"),
+        # _ensure_prd_workbench skips leaf 3DPart windows, and _close_window_silently suppresses Save popups
+        from pycatia3dx.ecosystem.core_helpers import (
+            _close_window_silently,
+            _ensure_prd_workbench,
+            open_part_in_physical_product,
+        )
 
         app429 = MagicMock()
         app429.windows.count = 1
@@ -1555,10 +1559,26 @@ class TestCorePackage(unittest.TestCase):
         app429.active_editor.get_service.return_value = MagicMock(com_object=leaf_ps)
         dx429 = MagicMock()
         dx429.client.search_plm.return_value = []
-        ok_host, _ = _ensure_prd_workbench(dx429, app429)
+        ok_host, _ = _ensure_prd_workbench(dx429, app429, bootstrap_if_empty=True)
         self.assertFalse(ok_host)
-        dx429.client.search_plm.assert_not_called()
-        dx429.client.open_plm_object.assert_not_called()
+
+        # Verify silent window closing toggles display_file_alerts False -> closes -> restores True
+        alert_history = []
+        class _AlertApp:
+            def __init__(self):
+                self._a = True
+            @property
+            def display_file_alerts(self):
+                return self._a
+            @display_file_alerts.setter
+            def display_file_alerts(self, v):
+                self._a = v
+                alert_history.append(v)
+        alert_app = _AlertApp()
+        tmp_win = MagicMock()
+        tmp_win.close.side_effect = lambda: alert_history.append("CLOSE")
+        _close_window_silently(alert_app, tmp_win)
+        self.assertEqual(alert_history, [False, "CLOSE", True])
 
         ed_shape = MagicMock()
         p_shape = MagicMock()
@@ -1566,9 +1586,27 @@ class TestCorePackage(unittest.TestCase):
         ed_shape.active_com_object = p_shape
         dx429.client.create_plm_entity.return_value = ed_shape
         open_part_in_physical_product(dx429, app429, reuse_empty=False)
-        dx429.client.search_plm.assert_not_called()
         for call in dx429.client.create_plm_entity.call_args_list:
             self.assertNotEqual(call.args[0], "3DPart")
+
+        # Crash-safety guard: MeasureItem.get_selection / MeasureBetween.get_*_selection never call 0-arg COM GetSelection()
+        from pycatia3dx.measure.measure_service import MeasureService
+
+        ms_com = MagicMock()
+        mi_raw = MagicMock()
+        ms_com.GetMeasureItem.return_value = mi_raw
+        ms = MeasureService(ms_com)
+        mi_obj = ms.get_measure_item((ref,))
+        self.assertEqual(mi_obj.get_selection(), (ref,))
+        mi_raw.GetSelection.assert_not_called()
+
+        mb_raw = MagicMock()
+        ms_com.GetMeasureBetween.return_value = mb_raw
+        mb_obj = ms.get_measure_between((ref,), (ref,))
+        self.assertEqual(mb_obj.get_first_selection(), (ref,))
+        self.assertEqual(mb_obj.get_second_selection(), (ref,))
+        mb_raw.GetFirstSelection.assert_not_called()
+        mb_raw.GetSecondSelection.assert_not_called()
 
         # Permanent AST guard: ZERO alias-unwrapped Reference setters across all pycatia3dx modules
         pkg_root = Path(__file__).resolve().parents[2] / "pycatia3dx"

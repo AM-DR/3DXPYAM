@@ -906,6 +906,9 @@ class MeasureItem(AnyObject):
 
         :return: tuple
         """
+        cached = getattr(self, "_cached_selection", None)
+        if cached is not None:
+            return tuple(cached)
         from pycatia3dx.measure._com_arrays import call_variant_out_method
 
         return call_variant_out_method(self, "GetSelection")
@@ -1193,6 +1196,7 @@ class MeasureItem(AnyObject):
 
         :return: tuple
         """
+        self._cached_selection = tuple(i_selections)
         unwrapped = tuple(item.com_object if hasattr(item, "com_object") else item for item in i_selections)
         try:
             self.com_object.SetSelection(unwrapped)

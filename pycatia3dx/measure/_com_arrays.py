@@ -253,25 +253,17 @@ def call_variant_out_method(
     size: int | None = None,
 ) -> tuple | None:
     """
-    Safely invoke a COM method returning a ``CATSafeArrayVariant``:
+    Safely invoke a COM method returning a ``CATSafeArrayVariant`` without ever
+    passing ``VT_EMPTY`` or calling 0-argument ``Sub(CATSafeArrayVariant)``
+    signatures directly (which can trigger native access violations on CATIA
+    R2027x C++ wrappers such as ``MeasureItem::GetSelection``):
 
-    1. Direct COM call (works when the COM interface exposes a return array).
-    2. If ``size`` is provided (known fixed array length, e.g. ``8`` for
-       ``DrawingDimLine.GetGeomInfo``), invoke via ``call_array_out_method``
-       using a properly allocated ``VT_ARRAY | VT_VARIANT`` (``Dim out_arr(size-1)``).
-    3. Otherwise try VBScript function-return form (``out_var = target.<Method>()``)
-       without ever passing ``VT_EMPTY`` to a ``CATSafeArrayVariant`` ByRef parameter
-       (which can crash native CATIA C++ wrappers expecting ``VT_ARRAY``).
+    - If ``size`` is provided (known fixed array length, e.g. ``8`` for
+      ``DrawingDimLine.GetGeomInfo``), invoke via ``call_array_out_method``
+      using a properly allocated ``VT_ARRAY | VT_VARIANT`` (``Dim out_arr(size-1)``).
+    - Otherwise try a safe VBScript ``Dim out_arr()`` (typed ``VT_ARRAY | VT_VARIANT``)
+      call wrapped in ``On Error Resume Next``.
     """
-    unwrapped = [_unwrap_com_arg(a) for a in in_args]
-    try:
-        _, com_object = _get_application_and_com_object(target)
-        direct = getattr(com_object, method_name)(*unwrapped)
-        if isinstance(direct, (list, tuple)):
-            return tuple(direct)
-    except Exception:
-        pass
-
     if size is not None and size > 0:
         return (
             call_array_out_method_with_args(target, method_name, size, *in_args)
@@ -280,19 +272,18 @@ def call_variant_out_method(
         )
 
     application, com_object = _get_application_and_com_object(target)
+    unwrapped = [_unwrap_com_arg(a) for a in in_args]
     arg_names = [f"arg{i}" for i in range(len(unwrapped))]
     sig_params = ", ".join(["target_obj", *arg_names])
-    in_csv = ", ".join(arg_names)
-    fn_call = f"target_obj.{method_name}({in_csv})" if arg_names else f"target_obj.{method_name}"
-
+    call_args = ", ".join([*arg_names, "out_arr"])
     vba_fn = "pycatiaVariantOut"
     vba_code = f"""
     Public Function {vba_fn}({sig_params})
         On Error Resume Next
-        Dim out_var
-        out_var = {fn_call}
-        If Err.Number = 0 And IsArray(out_var) Then
-            {vba_fn} = out_var
+        Dim out_arr()
+        target_obj.{method_name} {call_args}
+        If Err.Number = 0 And IsArray(out_arr) Then
+            {vba_fn} = out_arr
         Else
             {vba_fn} = Null
         End If

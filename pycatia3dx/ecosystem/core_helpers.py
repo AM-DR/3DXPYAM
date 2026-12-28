@@ -192,15 +192,39 @@ def _active_is_host_product(app: Any) -> bool:
         return False
 
 
-def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = False) -> tuple[bool, Any | None]:
+def _close_window_silently(app: Any, win: Any) -> None:
+    """Close a temporary window without triggering 'Do you want to save changes?' popups."""
+    if win is None:
+        return
+    prev_alerts = None
+    try:
+        prev_alerts = app.display_file_alerts
+        app.display_file_alerts = False
+    except Exception:
+        pass
+    try:
+        win.close()
+    except Exception:
+        pass
+    finally:
+        if prev_alerts is not None:
+            try:
+                app.display_file_alerts = prev_alerts
+            except Exception:
+                pass
+
+
+def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = True) -> tuple[bool, Any | None]:
     """
     Ensure a ``PRDWorkshop`` workbench (such as ``PrsConfiguration``) is active on
-    an already-open **Physical Product** container (``rep_instances.count == 0``,
-    not a leaf ``3DPart``) so product-structure insertion commands succeed without
-    popups.
+    a true **Physical Product** container (``rep_instances.count == 0``, not a leaf
+    ``3DPart``) so product-structure insertion commands succeed without popups.
 
-    By default ``bootstrap_if_empty=False`` so ``3DXPYAM`` **never** searches the
-    PLM database or opens unrelated user assemblies behind the scenes.
+    When ``bootstrap_if_empty=True`` (default) and no Physical Product window is
+    currently open (e.g. starting from the Welcome Page), briefly opens a seed
+    ``VPMReference`` so ``PRDCmdWorkshop`` loads, then callers remove the temporary
+    child link and silently close the seed window (``display_file_alerts = False``)
+    so zero Save popups appear.
 
     Returns ``(ok, temp_seed_window_or_None)``.
     """
@@ -277,28 +301,44 @@ def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = False
             is_editable = 0 if mat in ("PRIVATE", "IN_WORK") else 1
             return (is_leaf, is_editable)
 
-        candidates = sorted(list(found), key=_rank)
+        # Limit ranking scan to first 30 results so large collaborative spaces stay fast
+        candidates = sorted(list(found)[:30], key=_rank)
 
     for seed_ent in candidates[:5]:
         try:
-            client.open_plm_object(seed_ent)
-            time.sleep(0.5)
-            w_act = None
             try:
-                w_act = app.active_window
+                client.open_plm_object(seed_ent)
             except Exception:
-                w_act = None
+                if hasattr(client, "open_in_new_window"):
+                    client.open_in_new_window(seed_ent)
+                else:
+                    raise
+
+            # Poll up to 12s for the newly opened PLM window to finish loading (cold cloud opens take >4s)
+            w_act = None
+            t_wait = time.time()
+            while time.time() - t_wait < 12.0:
+                time.sleep(0.3)
+                try:
+                    cand_w = app.active_window
+                    if cand_w is not None and str(cand_w.name) not in prev_win_names:
+                        w_act = cand_w
+                        if _active_is_host_product(app) or _safe_workbench_id(app) != "CAT3DXWelcomePageWkb":
+                            break
+                except Exception:
+                    continue
+            if w_act is None:
+                try:
+                    w_act = app.active_window
+                except Exception:
+                    w_act = None
             seed_win = (
                 w_act
                 if (w_act is not None and str(w_act.name) not in prev_win_names)
                 else None
             )
             if not _active_is_host_product(app):
-                if seed_win is not None:
-                    try:
-                        seed_win.close()
-                    except Exception:
-                        pass
+                _close_window_silently(app, seed_win)
                 continue
             if _safe_workbench_id(app) not in PRD_WORKBENCHES:
                 try:
@@ -308,11 +348,7 @@ def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = False
                     pass
             if _safe_workbench_id(app) in PRD_WORKBENCHES:
                 return True, seed_win
-            if seed_win is not None:
-                try:
-                    seed_win.close()
-                except Exception:
-                    pass
+            _close_window_silently(app, seed_win)
         except Exception:
             continue
 
@@ -434,13 +470,13 @@ def open_part_in_physical_product(
         except Exception:
             pass
 
-    # 3b. R2027x+ safe path: use an already-open Physical Product host -> localized PLMCmdInsertNew3DPartCtx -> PLMOpenInNewWindow
-    #     Never open unrelated user PLM assemblies automatically (bootstrap_if_empty=False).
-    ok_prd, seed_win = _ensure_prd_workbench(dx, app, bootstrap_if_empty=False)
+    # 3b. R2027x+ safe path: activate/bootstrap PrsConfiguration -> localized PLMCmdInsertNew3DPartCtx -> PLMOpenInNewWindow
+    ok_prd, seed_win = _ensure_prd_workbench(dx, app, bootstrap_if_empty=True)
     if ok_prd:
         host_win = None
         new_inst = None
         child_ref = None
+        new_win = None
         try:
             host_win = app.active_window
             ed_host = app.active_editor
@@ -473,8 +509,8 @@ def open_part_in_physical_product(
                 time.sleep(0.4)
                 new_win = app.active_window
 
-                # Keep any pre-existing host window clean by removing the temporary child link
-                if seed_win is None and host_win is not None and new_inst is not None:
+                # Always remove the temporary child link from the host/seed window
+                if host_win is not None and new_inst is not None:
                     try:
                         host_win.activate()
                         sel_h = app.active_editor.selection
@@ -495,10 +531,12 @@ def open_part_in_physical_product(
             pass
         finally:
             if seed_win is not None:
-                try:
-                    seed_win.close()
-                except Exception:
-                    pass
+                _close_window_silently(app, seed_win)
+                if new_win is not None:
+                    try:
+                        new_win.activate()
+                    except Exception:
+                        pass
 
     # 4. Final language-independent fallback via PLMNewService (works even on an empty tenant).
     #    On R2027x (release >= 429), never call PLMCreate("3DPart") which triggers a
@@ -560,19 +598,19 @@ def create_physical_product(
         except Exception:
             pass
 
-    # 2. R2027x+ license-safe path: use an already-open Physical Product host -> localized "Product" insert -> PLMOpenInNewWindow
-    #    Never search/open unrelated user PLM assemblies automatically (bootstrap_if_empty=False).
+    # 2. R2027x+ license-safe path: activate/bootstrap PrsConfiguration -> localized "Product" insert -> PLMOpenInNewWindow
     cmd_product = resolve_command_title(
         app,
         "PRDCmdWorkshop",
         "PRDCmdWorkshop.PLMCmdInsertNewProductDirectCtx.Title",
         "Product",
     )
-    ok_prd, seed_win = _ensure_prd_workbench(client, app, bootstrap_if_empty=False)
+    ok_prd, seed_win = _ensure_prd_workbench(client, app, bootstrap_if_empty=True)
     if ok_prd and client is not None and hasattr(client, "open_in_new_window"):
         host_win = None
         new_inst = None
         child_ref = None
+        new_win = None
         try:
             host_win = app.active_window
             ed_host = app.active_editor
@@ -608,8 +646,8 @@ def create_physical_product(
                 time.sleep(0.4)
                 new_win = app.active_window
 
-                # Keep any pre-existing host window clean by removing the temporary child link
-                if seed_win is None and host_win is not None and new_inst is not None:
+                # Always remove the temporary child link from the host/seed window
+                if host_win is not None and new_inst is not None:
                     try:
                         host_win.activate()
                         sel_h = app.active_editor.selection
@@ -630,10 +668,12 @@ def create_physical_product(
             pass
         finally:
             if seed_win is not None:
-                try:
-                    seed_win.close()
-                except Exception:
-                    pass
+                _close_window_silently(app, seed_win)
+                if new_win is not None:
+                    try:
+                        new_win.activate()
+                    except Exception:
+                        pass
 
     # 3. Fallback via PLMNewService ONLY when release < 429 (avoids R2027x Licensing modal popup)
     if rel < 429 and client is not None and hasattr(client, "create_plm_entity"):
@@ -646,8 +686,8 @@ def create_physical_product(
 
     raise RuntimeError(
         "Unable to create a new Physical Product (VPMReference) on 3DEXPERIENCE R2027x+: "
-        "please open an empty Physical Product tab in 3DEXPERIENCE first "
-        "(3DXPYAM will not search or open your existing PLM assemblies automatically)."
+        "ensure a Physical Product window is open or that at least one VPMReference exists "
+        "in your PLM collaborative space."
     )
 
 
