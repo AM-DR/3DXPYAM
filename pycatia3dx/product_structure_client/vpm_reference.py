@@ -7,10 +7,17 @@
         and thus help debugging in pycatia.
         
 """
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from pycatia3dx.plm_modeller_base.plm_entity import PLMEntity
 from pycatia3dx.product_structure_client.vpm_instances import VPMInstances
 from pycatia3dx.product_structure_client.vpm_publications import VPMPublications
 from pycatia3dx.product_structure_client.vpm_rep_instances import VPMRepInstances
+
+if TYPE_CHECKING:
+    from pycatia3dx.eng_connection.eng_connections import EngConnections
 
 
 class VPMReference(PLMEntity):
@@ -112,6 +119,18 @@ class VPMReference(PLMEntity):
         """
 
         return VPMRepInstances(self.com_object.RepInstances)
+
+    @property
+    def eng_connections(self) -> EngConnections:
+        """
+        Return the engineering connections collection aggregated under this
+        ``VPMReference`` via ``GetItem("CATEngConnections")``.
+
+        :return: EngConnections
+        """
+        from pycatia3dx.eng_connection.eng_connections import EngConnections
+
+        return EngConnections(self.com_object.GetItem("CATEngConnections"))
 
     def __repr__(self):
         return f'VPMReference(name="{self.name}")'

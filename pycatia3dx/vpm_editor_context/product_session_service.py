@@ -85,10 +85,9 @@ class ProductSessionService(Service):
         :param VPMRootOccurrence i_second_root_occurrence:
         :return: int
         """
-        return self.com_object.CompareRootOccurrences(
-            i_first_root_occurrence.com_object,
-            i_second_root_occurrence.com_object
-        )
+        first = getattr(i_first_root_occurrence, "com_object", i_first_root_occurrence)
+        second = getattr(i_second_root_occurrence, "com_object", i_second_root_occurrence)
+        return self.com_object.CompareRootOccurrences(first, second)
 
     def __repr__(self):
         return f'ProductSessionService(name="{self.name}")'

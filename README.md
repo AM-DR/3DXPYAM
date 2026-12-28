@@ -17,6 +17,7 @@ It provides a focused, reliable Python interface around the core mechanical desi
 | **Metrology & Inertia** | `pycatia3dx.measure`, `pycatia3dx.inertia` | `MeasureService` / `MeasurableService` (volume, surface area, COG, B-Rep edge/face radii, normals, distances) |
 | **Generative Drafting** | `pycatia3dx.drafting`, `pycatia3dx.ecosystem.drafting_helper` | 3D-linked orthographic/isometric views, automated dimensioning, hatching, and PDF export |
 | **Product Structure & PLM** | `pycatia3dx.product_structure_client`, `pycatia3dx.vpm_editor_context`, `pycatia3dx.plm_access`, `pycatia3dx.plm_session_builder` | `Physical Product` / `3D Part` creation, instance traversal, PLM search & open |
+| **Assembly Design & DMU** | `pycatia3dx.eng_connection`, `pycatia3dx.plm_interference`, `pycatia3dx.opns_section`, `pycatia3dx.ecosystem.assembly_helper` (`dx.assembly`) | Multi-language component insertion, 3D rigid transforms, semantic mates (`fix`, `rigid`, `coincidence`, `contact`, `offset`, `angle`, `revolute`, `cylindrical`, `prismatic`), clash/clearance detection, dynamic sections, recursive BOM CSV/JSON export |
 | **Core Helpers (R2025x–R2027x)** | `pycatia3dx.ecosystem.core_helpers` | Release-safe `open_part_in_physical_product()`, backtick-safe `add_formula()`, CSO-safe `snapshot_topology_refs()`, `constrain_hole_origin()`, `measure_body()` |
 
 ---
@@ -112,6 +113,7 @@ See runnable full-part examples in `examples/`:
 - [`examples/example__knowledgeware_parametric_l_bracket.py`](examples/example__knowledgeware_parametric_l_bracket.py) — **Knowledgeware Parametric L-Bracket** driven by formulas
 - [`examples/example__parametric_block_r2027x.py`](examples/example__parametric_block_r2027x.py) — Prismatic block with chamfers, through-hole, Knowledgeware formulas & metrology
 - [`examples/example__drafting__003_auto_pdf.py`](examples/example__drafting__003_auto_pdf.py) — Automated 3D-linked ISO A4 multi-view technical drawing & PDF export
+- [`examples/example__assembly__001_mates_bom_clash.py`](examples/example__assembly__001_mates_bom_clash.py) — Assembly Design & DMU workflow (component positioning, Engineering Connection mates, clash/clearance analysis, and rolled-up CSV/JSON BOM export)
 
 ---
 

@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from pycatia3dx import CATScriptLanguage
+from pycatia3dx.system.enums import CATScriptLanguage
 
 
 def _get_application_and_com_object(target: Any) -> tuple[Any, Any]:
@@ -194,4 +194,43 @@ def call_array_in_method(
         vba_function_name,
         [com_object, *unwrapped_values],
     )
+    return None
+
+
+def call_doubles_out_method(target: Any, method_name: str, count: int) -> tuple[float, ...] | None:
+    """
+    Invoke ``target.<method_name>(o0, o1, ..., o{count-1})`` via VBScript
+    ``Evaluate`` for COM subroutines taking ``count`` ByRef ``double`` output
+    arguments (for example ``GetCOfG``, ``GetAxis``, ``GetCenter``, ``GetDirection``).
+    """
+    if count <= 0:
+        raise ValueError(f"count must be positive, got {count}")
+
+    application, com_object = _get_application_and_com_object(target)
+    var_names = [f"v{i}" for i in range(count)]
+    dim_lines = "\n".join(f"        Dim {v}\n        {v} = 0.0" for v in var_names)
+    call_args = ", ".join(var_names)
+    vba_function_name = "pycatiaDoublesOut"
+    vba_code = f"""
+    Public Function {vba_function_name}(target_obj)
+        On Error Resume Next
+{dim_lines}
+        target_obj.{method_name} {call_args}
+        If Err.Number <> 0 Then
+            {vba_function_name} = Null
+        Else
+            {vba_function_name} = Array({call_args})
+        End If
+    End Function
+    """
+    result = application.system_service.evaluate(
+        vba_code,
+        CATScriptLanguage.CATVBScriptLanguage,
+        vba_function_name,
+        [com_object],
+    )
+    if isinstance(result, (list, tuple)) and len(result) >= count:
+        if all(item is None for item in result[:count]):
+            return None
+        return tuple(float(result[i]) for i in range(count))
     return None

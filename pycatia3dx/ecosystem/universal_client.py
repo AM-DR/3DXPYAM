@@ -678,6 +678,17 @@ class UniversalClientController:
         except Exception:
             pass
 
+        try:
+            for win in list(app.windows):
+                if name and not win.name.startswith(name):
+                    continue
+                win.activate()
+                occ = _extract_root_occ(app.active_editor)
+                if occ is not None:
+                    return occ
+        except Exception:
+            pass
+
         if name:
             try:
                 found = self.search_plm(base_type="VPMReference", attributes={"V_Name": name})
@@ -692,6 +703,18 @@ class UniversalClientController:
         if not create_if_missing:
             raise RuntimeError("No open Product found and create_if_missing=False.")
 
+        rel = 0
+        try:
+            rel = int(app.system_configuration.release)
+        except Exception:
+            pass
+
+        if rel >= 429:
+            from pycatia3dx.ecosystem.core_helpers import create_physical_product
+
+            _, occ = create_physical_product(self, app, name=name)
+            return occ
+
         for create_type in ("VPMReference", "3DPart"):
             try:
                 edt = self.create_plm_entity(create_type, name=name)
@@ -700,6 +723,14 @@ class UniversalClientController:
                     return occ
             except Exception:
                 continue
+
+        from pycatia3dx.ecosystem.core_helpers import create_physical_product
+
+        try:
+            _, occ = create_physical_product(self, app, name=name)
+            return occ
+        except Exception:
+            pass
 
         raise RuntimeError("Could not obtain or create a VPMRootOccurrence in 3DEXPERIENCE.")
 

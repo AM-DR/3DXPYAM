@@ -60,11 +60,33 @@ class MeasurableService(Service):
         :param CATMeasurableType i_type:
         :return: MeasurableInContext
         """
-        TypeName = self.application.vba_type_name
-        measurable_in_context = MeasurableInContext(self.com_object.GetMeasurable(i_measured_item.com_object, i_type))
-        type_name = TypeName(measurable_in_context)
-        if type_name in measurable_in_context_types:
-            return measurable_in_context_types[type_name](measurable_in_context.com_object)
+        raw_item = getattr(i_measured_item, "com_object", i_measured_item)
+        raw_meas = self.com_object.GetMeasurable(raw_item, i_type)
+        measurable_in_context = MeasurableInContext(raw_meas)
+        try:
+            TypeName = self.application.vba_type_name
+            type_name = TypeName(measurable_in_context)
+            if type_name in measurable_in_context_types:
+                return measurable_in_context_types[type_name](raw_meas)
+        except Exception:
+            pass
+
+        _enum_to_key = {
+            int(CATMeasurableType.CAAMeasurablePoint): "MeasurablePoint",
+            int(CATMeasurableType.CAAMeasurableLine): "MeasurableLine",
+            int(CATMeasurableType.CAAMeasurableCircle): "MeasurableCircle",
+            int(CATMeasurableType.CAAMeasurableCurve): "MeasurableCurve",
+            int(CATMeasurableType.CAAMeasurablePlane): "MeasurablePlane",
+            int(CATMeasurableType.CAAMeasurableCylinder): "MeasurableCylinder",
+            int(CATMeasurableType.CAAMeasurableCone): "MeasurableCone",
+            int(CATMeasurableType.CAAMeasurableSphere): "MeasurableSphere",
+            int(CATMeasurableType.CAAMeasurableSurface): "MeasurableSurface",
+            int(CATMeasurableType.CAAMeasurableVolume): "MeasurableVolume",
+            int(CATMeasurableType.CAAMeasurableAxisSystem): "MeasurableAxisSystem",
+        }
+        key = _enum_to_key.get(int(i_type))
+        if key and key in measurable_in_context_types:
+            return measurable_in_context_types[key](raw_meas)
 
         return measurable_in_context
 

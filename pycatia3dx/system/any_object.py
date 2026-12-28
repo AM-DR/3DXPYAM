@@ -73,7 +73,23 @@ class AnyObject(PyCATIA3DX):
         :return: Application
         """
         from pycatia3dx.interfaces.application import Application
-        return Application(self.com_object.Application)
+        try:
+            return Application(self.com_object.Application)
+        except Exception:
+            cur = self.com_object
+            for _ in range(8):
+                try:
+                    parent = cur.Parent
+                except Exception:
+                    break
+                if parent is None or parent is cur:
+                    break
+                try:
+                    return Application(parent.Application)
+                except Exception:
+                    cur = parent
+            from pycatia3dx.base_interfaces.base_application import catia_application
+            return catia_application()
 
     @property
     def name(self) -> str:

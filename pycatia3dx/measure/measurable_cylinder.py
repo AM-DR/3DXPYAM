@@ -7,6 +7,7 @@
         and thus help debugging in pycatia.
         
 """
+from pycatia3dx.measure._com_arrays import call_doubles_out_method
 from pycatia3dx.measure.measurable_surface import MeasurableSurface
 
 
@@ -61,7 +62,13 @@ class MeasurableCylinder(MeasurableSurface):
 
         :return: tuple
         """
-        return self.com_object.GetAxis()
+        try:
+            direct = self.com_object.GetAxis()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetAxis", 3)
 
     def get_point(self) -> tuple:
         """
@@ -89,7 +96,13 @@ class MeasurableCylinder(MeasurableSurface):
 
         :return: tuple
         """
-        return self.com_object.GetPoint()
+        try:
+            direct = self.com_object.GetPoint()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetPoint", 3)
 
     def get_points(self) -> tuple:
         """
@@ -124,8 +137,13 @@ class MeasurableCylinder(MeasurableSurface):
 
         :return: tuple
         """
-        # todo: check this method, does it require system service?
-        return self.com_object.GetPoints()
+        try:
+            direct = self.com_object.GetPoints()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetPoints", 6)
 
     def get_radius(self) -> float:
         """

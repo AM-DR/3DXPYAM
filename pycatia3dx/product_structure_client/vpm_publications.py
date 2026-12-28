@@ -7,7 +7,11 @@
         and thus help debugging in pycatia.
         
 """
+from typing import Iterator
+
 from pycatia3dx.plm_modeller_base.plm_entities import PLMEntities
+from pycatia3dx.product_structure_client.vpm_publication import VPMPublication
+from pycatia3dx.types.general import CATVariant
 
 
 class VPMPublications(PLMEntities):
@@ -31,8 +35,21 @@ class VPMPublications(PLMEntities):
     """
 
     def __init__(self, com_object):
-        super().__init__(com_object)
+        super().__init__(com_object, child_object=VPMPublication)
         self.com_object = com_object
+
+    def item(self, i_index: CATVariant) -> VPMPublication:
+        return VPMPublication(self.com_object.Item(i_index))
+
+    def __getitem__(self, n: int) -> VPMPublication:
+        if (n + 1) > self.count:
+            raise StopIteration
+
+        return VPMPublication(self.com_object.Item(n + 1))
+
+    def __iter__(self) -> Iterator[VPMPublication]:
+        for i in range(self.count):
+            yield VPMPublication(self.com_object.Item(i + 1))
 
     def __repr__(self):
         return f'VPMPublications(name="{self.name}")'

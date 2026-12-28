@@ -115,7 +115,33 @@ class PLMProductService(Service):
         occ = getattr(i_plm_occurrence, "com_object", i_plm_occurrence)
         rep = getattr(i_vpm_rep_instance, "com_object", i_vpm_rep_instance)
         ref = getattr(i_catia_reference, "com_object", i_catia_reference)
-        return AnyObject(self.com_object.ComposeLink(occ, rep, ref))
+        try:
+            return AnyObject(self.com_object.ComposeLink(occ, rep, ref))
+        except Exception:
+            from pycatia3dx.system.enums import CATScriptLanguage
+
+            params = [self.com_object]
+            call_args: list[str] = []
+            for idx, arg in enumerate((occ, rep, ref)):
+                if arg is None:
+                    call_args.append("Nothing")
+                else:
+                    call_args.append(f"arg{idx}")
+                    params.append(arg)
+            sig_args = ", ".join(["svc"] + [a for a in call_args if a != "Nothing"])
+            vba_function_name = "pycatiaComposeLink"
+            vba_code = f"""
+            Public Function {vba_function_name}({sig_args})
+                Set {vba_function_name} = svc.ComposeLink({", ".join(call_args)})
+            End Function
+            """
+            res = self.application.system_service.evaluate(
+                vba_code,
+                CATScriptLanguage.CATVBScriptLanguage,
+                vba_function_name,
+                params,
+            )
+            return AnyObject(res)
 
     def __repr__(self):
         return f'PLMProductService(name="{self.name}")'

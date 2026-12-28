@@ -3,8 +3,8 @@ Unified ``ThreeDExperience`` Hub — Mechanical CAD Entry Point (3DXPYAM).
 
 Provides clean Python automation for:
 - **CATIA Part Design, Sketcher, GSD & Knowledgeware** (``dx.catia``, ``dx.client``)
-- **Product Structure & R2025x–R2027x Physical Product / 3D Part Creation**
-  (``dx.open_part_in_physical_product()``, ``dx.ensure_part()``, ``dx.ensure_product()``)
+- **Product Structure, Assembly Design & R2025x–R2027x Physical Product / 3D Part Creation**
+  (``dx.assembly``, ``dx.open_part_in_physical_product()``, ``dx.ensure_part()``, ``dx.ensure_product()``)
 - **3D-Linked Generative Drafting & PDF Export** (``dx.drafting``)
 - **Installation & CATEnv Auto-Discovery** (``dx.discover()``, ``dx.installations()``)
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from pycatia3dx.ecosystem.assembly_helper import AssemblyAutomation
 from pycatia3dx.ecosystem.core_helpers import open_part_in_physical_product
 from pycatia3dx.ecosystem.discovery import discover_3dx_installations, discover_ecosystem_summary
 from pycatia3dx.ecosystem.drafting_helper import DraftingAutomation
@@ -40,6 +41,7 @@ class ThreeDExperience:
         self._app = application
         self._client: UniversalClientController | None = None
         self._drafting: DraftingAutomation | None = None
+        self._assembly: AssemblyAutomation | None = None
 
     @property
     def catia(self) -> Application:
@@ -104,6 +106,15 @@ class ThreeDExperience:
         elif self._app is not None and self._drafting._app is None:
             self._drafting._app = self._app
         return self._drafting
+
+    @property
+    def assembly(self) -> AssemblyAutomation:
+        """Return the high-level Assembly Design, mates, interference, sectioning & BOM controller."""
+        if self._assembly is None:
+            self._assembly = AssemblyAutomation(application=self._app, client=self._client)
+        elif self._app is not None and self._assembly._app is None:
+            self._assembly._app = self._app
+        return self._assembly
 
     @staticmethod
     def discover() -> dict[str, Any]:

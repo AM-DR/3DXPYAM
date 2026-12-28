@@ -122,5 +122,23 @@ class VPMRootOccurrence(PLMOccurrence):
 
         return VPMRepOccurrences(self.com_object.RepOccurrences)
 
+    @property
+    def name(self) -> str:
+        """Return occurrence name, falling back to ``ReferenceRootOccurrenceOf.Name`` on 3DX COM."""
+        try:
+            return self.com_object.Name
+        except Exception:
+            try:
+                return self.reference_root_occurrence_of.name
+            except Exception:
+                return ""
+
+    @name.setter
+    def name(self, value: str) -> None:
+        try:
+            self.com_object.Name = value
+        except Exception:
+            self.reference_root_occurrence_of.name = value
+
     def __repr__(self):
         return f'VPMRootOccurrence(name="{self.name}")'

@@ -7,7 +7,7 @@
         and thus help debugging in pycatia.
         
 """
-from pycatia3dx import CATScriptLanguage
+from pycatia3dx.system.enums import CATScriptLanguage
 from pycatia3dx.measure.measurable_in_context import MeasurableInContext
 
 
@@ -119,6 +119,12 @@ class MeasurableCurve(MeasurableInContext):
 
         :return: tuple
         """
+        try:
+            direct = self.com_object.GetPoints()
+            if isinstance(direct, (tuple, list)):
+                return tuple(direct)
+        except Exception:
+            pass
         vba_function_name = 'get_points'
         vba_code = """
         Public Function get_points(measurable_curve)

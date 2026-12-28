@@ -1304,6 +1304,116 @@ class TestCorePackage(unittest.TestCase):
 
         self.assertEqual(tc_runtime_bugs, [], f"TYPE_CHECKING-only runtime uses found: {tc_runtime_bugs}")
 
+    def test_drafting_upgraded_layout_dimensions_and_monochrome_pdf(self):
+        import tempfile
+        from pycatia3dx.ecosystem.drafting_helper import TechnicalDrawingBuilder
+        from pycatia3dx.interfaces.enums import CatPrintColor
+
+        app = MagicMock()
+        editor = MagicMock()
+        drw_root = MagicMock()
+        sheet = drw_root.active_sheet
+        sheet.scale = 1.0
+        sheet.orientation = 1
+
+        # Build 4 mock generative views (Front, Side, Top, Iso)
+        def _make_view_com(vname, xmin, xmax, ymin, ymax, ax, ay, scale=0.5, dims=()):
+            vc = MagicMock()
+            vc.Name = vname
+            vc.xAxisData = ax
+            vc.yAxisData = ay
+            vc.Scale = scale
+            vc.LockStatus = False
+            vc.Size.return_value = (xmin, xmax, ymin, ymax)
+            vc.Application.SystemService.Evaluate.return_value = (xmin, xmax, ymin, ymax)
+            vc.Dimensions.Count = len(dims)
+            vc.Dimensions.Item.side_effect = lambda i, _d=dims: _d[i - 1]
+            return vc
+
+        # 1 horizontal dim (val=100), 1 vertical dim (val=40), 1 radial dim (R10)
+        d_h = MagicMock()
+        d_h.DimType = 0
+        d_h.GetValue.return_value.Value = 100.0
+        d_h.Application.SystemService.Evaluate.return_value = (-10.0, -5.0, 10.0, -5.0, -10.0, 2.0, 10.0, 2.0)
+
+        d_v = MagicMock()
+        d_v.DimType = 0
+        d_v.GetValue.return_value.Value = 40.0
+        d_v.Application.SystemService.Evaluate.return_value = (15.0, -4.0, 15.0, 8.0, 8.0, -4.0, 8.0, 8.0)
+
+        d_r = MagicMock()
+        d_r.DimType = 5
+        d_r.GetValue.return_value.Value = 10.0
+        d_r.Application.SystemService.Evaluate.return_value = (-12.0, 10.0, -2.0, 10.0, -12.0, 16.0, -2.0, 16.0)
+
+        v_front_c = _make_view_com("FRONT", 60.0, 120.0, 140.0, 170.0, 90.0, 155.0, scale=0.5, dims=[d_h, d_v, d_r])
+        v_iso_c = _make_view_com("ISOMETRIC", 170.0, 220.0, 80.0, 120.0, 195.0, 100.0, scale=0.5, dims=[])
+
+        sheet.views.count = 4
+        view_items = [MagicMock(), MagicMock(), MagicMock(com_object=v_front_c), MagicMock(com_object=v_iso_c)]
+        sheet.views.item.side_effect = lambda idx: view_items[idx - 1]
+
+        builder = TechnicalDrawingBuilder(app, editor, drw_root, MagicMock(), width=297.0, height=210.0)
+        # Ensure set_dimensions_color calls GetDimExtLine (not GetExtLine) and override inheritance=0
+        from pycatia3dx.annotation.drawing_dimension import DrawingDimension
+        from pycatia3dx.drafting.drawing_view import DrawingView
+
+        kept = builder.generate_and_arrange_dimensions(
+            exclude_views=[DrawingView(v_iso_c)],
+            color_black=True,
+        )
+        self.assertEqual(len(kept), 3)
+        # Verify horizontal dim was moved outside ly0 (model -30.0) in view-local coords, not inside (-15.0)
+        moved_h = d_h.MoveValue.call_args.args
+        self.assertLess(moved_h[1], -30.0)
+        # Verify vertical dim was moved outside lx1 (model +60.0)
+        moved_v = d_v.MoveValue.call_args.args
+        self.assertGreater(moved_v[0], 60.0)
+        # Verify GetDimExtLine was called and color was overridden with inheritance=0
+        d_h.GetDimExtLine.assert_called()
+        editor.selection.vis_properties.set_real_color.assert_called_with(0, 0, 0, 0)
+
+        # Verify monochrome PDF export sets CatPrintColor.catColorMonochrome
+        with tempfile.TemporaryDirectory() as tmp:
+            out_pdf = Path(tmp) / "test.pdf"
+            builder.export_pdf(out_pdf, monochrome=True)
+            self.assertEqual(sheet.page_setup.color, CatPrintColor.catColorMonochrome)
+            sheet.print_to_file.assert_called_once_with(str(out_pdf.resolve()))
+
+    def test_open_part_never_pollutes_populated_product(self):
+        from pycatia3dx.ecosystem.core_helpers import open_part_in_physical_product
+
+        # Populated active 3D Part (RepInstances.Count == 1, non-empty MainBody)
+        # must NOT receive an inserted child 3D Part in Step 2!
+        app = MagicMock()
+        app.windows.count = 1
+        app.get_workbench_id.return_value = "PrsConfiguration"
+        app.system_configuration.release = 428
+        app.system_service.get_message.return_value = "3D Part"
+
+        ed_cur = MagicMock()
+        app.active_editor = ed_cur
+        ps_com = MagicMock()
+        ed_cur.get_service.return_value = MagicMock(com_object=ps_com)
+        vr_com = ps_com.RootOccurrence.ReferenceRootOccurrenceOf
+        vr_com.RepInstances.Count = 1
+        vr_com.Instances.Count = 0
+        existing_part = MagicMock()
+        existing_part.MainBody.Shapes.Count = 3  # Non-empty!
+        vr_com.RepInstances.Item.return_value.ReferenceInstanceOf.GetItem.return_value = existing_part
+
+        dx = MagicMock()
+        ed_new = MagicMock()
+        new_part_com = MagicMock()
+        new_part_com.MainBody = MagicMock()
+        ed_new.active_com_object = new_part_com
+        dx.client.create_plm_entity.return_value = ed_new
+
+        ed_out, p_out = open_part_in_physical_product(dx, app, reuse_empty=True)
+        self.assertIs(ed_out, ed_new)
+        self.assertIs(p_out.com_object, new_part_com)
+        app.start_command.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

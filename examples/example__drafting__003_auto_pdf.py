@@ -35,30 +35,37 @@ def main():
         scale=1.0,
     )
 
-    # 2. Add ISO frame, zone grid, and title block in Background View
+    # 2. Auto-scale and lay out 4 clean non-overlapping 3D-linked Generative Views
+    views = dwg.add_standard_views(
+        front_plane=(1.0, 0.0, 0.0, 0.0, 0.0, 1.0),
+        side_direction="right",
+        top_direction="bottom",
+        include_iso=True,
+        auto_scale=True,
+    )
+
+    # 3. Add ISO frame, zone grid, and title block with the exact auto-selected scale
     dwg.add_iso_title_block(
         title="AUTOMATED TECHNICAL DRAWING",
         organization="3DXPYAM / pycatia3dx",
         author="Drissi Amjad",
-        scale_label="1:1",
+        scale_label=views["scale_label"],
         paper_label="A4",
         sheet_number="1/1",
         first_angle=True,
     )
 
-    # 3. Create true 3D-linked Generative Views
-    front = dwg.add_front_view(70.0, 95.0, plane=(1.0, 0.0, 0.0, 0.0, 0.0, 1.0))
-    left = dwg.add_projection_view(140.0, 95.0, front, "left")
-    top = dwg.add_projection_view(140.0, 160.0, left, "bottom")
-    iso = dwg.add_isometric_view(220.0, 155.0)
+    # 4. Generate associative 3D dimensions on orthographic views only (exclude Iso) in ISO black
+    dwg.generate_and_arrange_dimensions(
+        exclude_views=[views["iso"]],
+        remove_duplicates=True,
+        color_black=True,
+    )
 
-    # 4. Generate associative 3D dimensions and auto-arrange them without overlaps
-    dwg.generate_and_arrange_dimensions(remove_duplicates=True, color_black=True)
-
-    # 5. Export directly to PDF
+    # 5. Export crisp monochrome vector PDF
     out_pdf = Path.cwd() / "technical_drawing.pdf"
-    dwg.export_pdf(out_pdf)
-    print(f"Exported 3D-linked technical drawing PDF to: {out_pdf}")
+    dwg.export_pdf(out_pdf, monochrome=True)
+    print(f"Exported 3D-linked technical drawing PDF (scale {views['scale_label']}) to: {out_pdf}")
 
 
 if __name__ == "__main__":

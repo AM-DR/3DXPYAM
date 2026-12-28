@@ -7,6 +7,7 @@
         and thus help debugging in pycatia.
         
 """
+from pycatia3dx.measure._com_arrays import call_doubles_out_method
 from pycatia3dx.measure.measurable_curve import MeasurableCurve
 
 
@@ -62,8 +63,13 @@ class MeasurableLine(MeasurableCurve):
 
         :return: tuple
         """
-        # todo: check this method, does it require system service?
-        return self.com_object.GetDirection()
+        try:
+            direct = self.com_object.GetDirection()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetDirection", 3)
 
     def get_origin(self) -> tuple:
         """
@@ -90,8 +96,13 @@ class MeasurableLine(MeasurableCurve):
 
         :return: tuple
         """
-        # todo: check this method, does it require system service?
-        return self.com_object.GetOrigin()
+        try:
+            direct = self.com_object.GetOrigin()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetOrigin", 3)
 
     def __repr__(self):
         return f'MeasurableLine(name="{self.name}")'

@@ -8,7 +8,14 @@
         
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from pycatia3dx.system.any_object import AnyObject
+
+if TYPE_CHECKING:
+    from pycatia3dx.mmr_automation_interfaces.part import Part
 
 
 class Shape3D(AnyObject):
@@ -33,7 +40,7 @@ class Shape3D(AnyObject):
         self.com_object = com_object
 
     @property
-    def part(self) -> AnyObject:
+    def part(self) -> Part:
         """
         .. note::
 
@@ -47,10 +54,11 @@ class Shape3D(AnyObject):
                 
                          Set RootPart = Shape3D.Part
 
-        :return: AnyObject
+        :return: Part
         """
+        from pycatia3dx.mmr_automation_interfaces.part import Part
 
-        return AnyObject(self.com_object.Part)
+        return Part(self.com_object.Part)
 
     def __repr__(self):
         return f'Shape3D(name="{self.name}")'

@@ -20,7 +20,31 @@ from pycatia3dx.drafting.drawing_gen_service import DrawingGenService
 from pycatia3dx.drafting.drawing_root import DrawingRoot
 from pycatia3dx.drafting.drawing_view import DrawingView
 from pycatia3dx.drafting.enums import CatProjViewType, CatSheetProjectionMethod
-from pycatia3dx.interfaces.enums import CatPaperOrientation, CatPaperSize
+from pycatia3dx.interfaces.enums import CatPaperOrientation, CatPaperSize, CatPrintColor
+
+
+_ISO_STANDARD_SCALES: tuple[tuple[float, str], ...] = (
+    (2.0, "2:1"),
+    (1.0, "1:1"),
+    (1.0 / 1.5, "1:1.5"),
+    (0.5, "1:2"),
+    (0.4, "1:2.5"),
+    (0.2, "1:5"),
+    (0.1, "1:10"),
+    (0.05, "1:20"),
+    (0.04, "1:25"),
+    (0.02, "1:50"),
+    (0.01, "1:100"),
+)
+
+
+def _format_iso_scale(scale: float) -> str:
+    for val, lbl in _ISO_STANDARD_SCALES:
+        if abs(scale - val) <= max(1e-4, val * 0.02):
+            return lbl
+    if scale >= 1.0:
+        return f"{scale:.2g}:1"
+    return f"1:{(1.0 / scale):.2g}"
 
 
 _PAPER_SIZES: dict[str, tuple[int, float, float]] = {
@@ -228,33 +252,34 @@ class TechnicalDrawingBuilder:
             f_bg.create_circle(sx + 4.0, sy, 1.8, 0.0, 2.0 * math.pi)
             _add_poly(f_bg, [(sx + 11.0, sy - 2.0), (sx + 17.0, sy - 3.5), (sx + 17.0, sy + 3.5), (sx + 11.0, sy + 2.0)], closed=True, bucket=thin)
 
-        # Texts
-        _add_text(t_bg, "DESIGNED BY:", tx0 + 2.0, ty1 - 1.5, size=1.7, anchor=CatTextAnchorPosition.catTopLeft)
+        # Texts (generous padding so no text clips cell borders)
+        _add_text(t_bg, "DESIGNED BY:", tx0 + 2.0, ty1 - 1.4, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
         if author:
-            _add_text(t_bg, author, tx0 + 22.5, ty1 - 6.0, size=2.8)
+            _add_text(t_bg, author, tx0 + 22.5, ty1 - 7.0, size=2.4)
         if date_str:
-            _add_text(t_bg, f"DATE: {date_str}", tx0 + 2.0, ty0 + 36.2, size=1.8, anchor=CatTextAnchorPosition.catBottomLeft)
-        _add_text(t_bg, "CHECKED BY:", tx0 + 2.0, ty0 + 33.8, size=1.7, anchor=CatTextAnchorPosition.catTopLeft)
-        _add_text(t_bg, "SIZE", tx0 + 9.0, ty0 + 19.5, size=1.7)
-        _add_text(t_bg, paper_label, tx0 + 9.0, ty0 + 14.5, size=3.4, bold=True)
-        _add_text(t_bg, "SCALE", tx0 + 9.0, ty0 + 8.5, size=1.7)
-        _add_text(t_bg, scale_label, tx0 + 9.0, ty0 + 3.5, size=3.2, bold=True)
+            _add_text(t_bg, f"DATE: {date_str}", tx0 + 2.0, ty0 + 36.2, size=1.6, anchor=CatTextAnchorPosition.catBottomLeft)
+        _add_text(t_bg, "CHECKED BY:", tx0 + 2.0, ty0 + 33.8, size=1.5, anchor=CatTextAnchorPosition.catTopLeft)
+        _add_text(t_bg, "SIZE", tx0 + 9.0, ty0 + 19.6, size=1.5)
+        _add_text(t_bg, paper_label, tx0 + 9.0, ty0 + 14.3, size=3.0, bold=True)
+        _add_text(t_bg, "SCALE", tx0 + 9.0, ty0 + 8.6, size=1.5)
+        _add_text(t_bg, scale_label, tx0 + 9.0, ty0 + 3.4, size=2.8, bold=True)
 
         title_cx = (c1 + c2) / 2.0
-        _add_text(t_bg, title, title_cx, ty0 + 35.0, size=4.6, bold=True)
+        title_size = 4.2 if len(title) <= 24 else max(2.8, 4.2 * 24.0 / len(title))
+        _add_text(t_bg, title, title_cx, ty0 + 35.0, size=title_size, bold=True)
         if organization:
-            _add_text(t_bg, organization, title_cx, ty0 + 16.5, size=3.8)
-        _add_text(t_bg, "SHEET", c2 - 11.0, ty0 + 8.5, size=1.7)
-        _add_text(t_bg, sheet_number, c2 - 11.0, ty0 + 3.5, size=2.9)
+            _add_text(t_bg, organization, title_cx, ty0 + 16.5, size=3.2)
+        _add_text(t_bg, "SHEET", c2 - 11.0, ty0 + 8.6, size=1.5)
+        _add_text(t_bg, sheet_number, c2 - 11.0, ty0 + 3.4, size=2.6)
         if note:
-            _add_text(t_bg, note, (c1 + (c2 - 22.0)) / 2.0, ty0 + 5.5, size=2.1)
+            _add_text(t_bg, note, (c1 + (c2 - 22.0)) / 2.0, ty0 + 5.5, size=1.9)
 
         # Revision rows
         for k, lettre in enumerate(["A", "B", "C", "D", "E", "F", "G"]):
-            yk = ty0 + 3.4 + k * 6.4
+            yk = ty0 + 3.3 + k * 6.4
             if k < 6:
                 _add_poly(f_bg, [(c2, ty0 + (k + 1) * 6.4), (tx1, ty0 + (k + 1) * 6.4)], closed=False, bucket=thin)
-            _add_text(t_bg, f"{lettre}   -", (c2 + tx1) / 2.0, yk, size=2.2)
+            _add_text(t_bg, f"{lettre}  -", (c2 + tx1) / 2.0, yk, size=2.0)
 
         try:
             self.sheet.update()
@@ -389,6 +414,183 @@ class TechnicalDrawingBuilder:
         self._configure_view_caption(view, caption, show_caption)
         return view
 
+    @staticmethod
+    def _view_box(view: DrawingView) -> tuple[float, float, float, float, float, float]:
+        """Return ``(width, height, dx_min, dx_max, dy_min, dy_max)`` relative to the view axis."""
+        xmin, xmax, ymin, ymax = view.size()
+        ax, ay = float(view.x_axis_data), float(view.y_axis_data)
+        w = max(1.0, float(xmax) - float(xmin))
+        h = max(1.0, float(ymax) - float(ymin))
+        return w, h, float(xmin) - ax, float(xmax) - ax, float(ymin) - ay, float(ymax) - ay
+
+    @staticmethod
+    def _place_view_centered(view: DrawingView, target_cx: float, target_cy: float) -> None:
+        """Shift ``view`` so its true 2D bounding-box center lands at ``(target_cx, target_cy)``."""
+        _, _, dx0, dx1, dy0, dy1 = TechnicalDrawingBuilder._view_box(view)
+        cur_cx_offset = 0.5 * (dx0 + dx1)
+        cur_cy_offset = 0.5 * (dy0 + dy1)
+        view.x_axis_data = float(target_cx) - cur_cx_offset
+        view.y_axis_data = float(target_cy) - cur_cy_offset
+
+    def add_standard_views(
+        self,
+        *,
+        front_plane: tuple[float, float, float, float, float, float] = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0),
+        side_direction: str = "right",
+        top_direction: str = "bottom",
+        include_iso: bool = True,
+        auto_scale: bool = True,
+        title_block_height: float = 52.0,
+        margin: float = 24.0,
+        gutter: float = 36.0,
+        show_captions: bool = False,
+    ) -> dict[str, Any]:
+        """
+        Create a clean, non-overlapping ISO 4-view layout (**Front**, **Side**,
+        **Top**, and optional **Isometric**) automatically scaled and positioned
+        inside the printable sheet zone above the title block.
+
+        In ISO First-Angle projection (default), ``side_direction="right"`` places
+        the Left-side projection to the right of Front, and ``top_direction="bottom"``
+        places the Top view neatly below Front (or above Front when projected upward).
+
+        Returns a dict ``{"front", "side", "top", "iso", "scale", "scale_label"}``.
+        """
+        # 1. Create the 4 generative views at temporary positions
+        front = self.add_front_view(80.0, 130.0, plane=front_plane, show_caption=show_captions)
+        side = self.add_projection_view(170.0, 130.0, front, side_direction, show_caption=show_captions)
+        top = self.add_projection_view(80.0, 80.0, front, top_direction, show_caption=show_captions)
+        iso = self.add_isometric_view(220.0, 145.0, show_caption=show_captions) if include_iso else None
+        self.sheet.update()
+
+        # 2. Measure true 2D view bounding boxes at current sheet scale
+        cur_scale = float(self.sheet.scale) or 1.0
+        wf, hf, *_ = self._view_box(front)
+        ws, hs, *_ = self._view_box(side)
+        wt, ht, *_ = self._view_box(top)
+        wi, hi = (self._view_box(iso)[:2] if iso is not None else (0.0, 0.0))
+
+        # Normalize dimensions to scale=1.0
+        wf1, hf1 = wf / cur_scale, hf / cur_scale
+        ws1, hs1 = ws / cur_scale, hs / cur_scale
+        wt1, ht1 = wt / cur_scale, ht / cur_scale
+        wi1, hi1 = wi / cur_scale, hi / cur_scale
+
+        # Safe drawing area above the bottom-right title block
+        x_left = 10.0 + margin
+        x_right = self.width - 10.0 - margin
+        y_top = self.height - 10.0 - margin
+        y_bot_left = 10.0 + margin  # Left side can go down to bottom border (title block is right-aligned)
+        y_bot_right = 10.0 + title_block_height + 10.0  # Right side stays clearly above the 48mm title block
+
+        avail_w = max(40.0, x_right - x_left)
+        avail_h_left = max(40.0, y_top - y_bot_left)
+        avail_h_right = max(40.0, y_top - y_bot_right)
+
+        # 3. Choose largest clean ISO scale so all 4 views + dimension gutters fit cleanly
+        chosen_scale = cur_scale
+        if auto_scale:
+            col1_w1 = max(wf1, wt1)
+            col2_w1 = max(ws1, wi1)
+            req_w1 = col1_w1 + col2_w1
+            req_h_left1 = hf1 + ht1
+            req_h_right1 = max(hs1, hi1) if iso is None else (hs1 + hi1)
+
+            s_w = (avail_w - gutter) / max(1.0, req_w1)
+            s_hl = (avail_h_left - gutter) / max(1.0, req_h_left1)
+            s_hr = (avail_h_right - (gutter if iso is not None else 0.0)) / max(1.0, req_h_right1)
+            s_max = min(s_w, s_hl, s_hr)
+
+            chosen_scale = _ISO_STANDARD_SCALES[-1][0]
+            for sc_val, _ in _ISO_STANDARD_SCALES:
+                if sc_val <= s_max + 1e-6:
+                    chosen_scale = sc_val
+                    break
+
+            if abs(chosen_scale - cur_scale) > 1e-6:
+                self.sheet.scale = float(chosen_scale)
+                for v in (front, side, top, iso):
+                    if v is not None:
+                        try:
+                            v.scale = float(chosen_scale)
+                        except Exception:
+                            pass
+                self.sheet.update()
+
+        # 4. Re-read exact view sizes at chosen scale and position with guaranteed separation
+        wf, hf, *_ = self._view_box(front)
+        ws, hs, *_ = self._view_box(side)
+        wt, ht, *_ = self._view_box(top)
+        wi, hi = (self._view_box(iso)[:2] if iso is not None else (0.0, 0.0))
+
+        # Horizontal column centers
+        col1_w = max(wf, wt)
+        col2_w = max(ws, wi)
+        total_w = col1_w + gutter + col2_w
+        x_start = x_left + max(0.0, 0.5 * (avail_w - total_w))
+        col1_cx = x_start + 0.5 * col1_w
+        col2_cx = x_start + col1_w + gutter + 0.5 * col2_w
+
+        # Vertical centers: Front in upper-left, Top cleanly below Front;
+        # Side horizontally aligned with Front (upper-right or mid-right), Iso cleanly placed without overlap
+        row1_h = max(hf, hs)
+        front_cy = y_top - 0.5 * row1_h
+        top_cy = max(y_bot_left + 0.5 * ht, front_cy - 0.5 * row1_h - gutter - 0.5 * ht)
+
+        # Ensure Front stays above title block too if Side is aligned horizontally with Front
+        if iso is not None:
+            # Put Side aligned horizontally with Front in upper-right if room, and Iso cleanly in bottom-left/mid-right
+            # Check if Side + Iso fit stacked in column 2 above title block:
+            if (hs + gutter + hi) <= avail_h_right + 2.0:
+                front_cy = y_top - 0.5 * row1_h
+                side_cy = front_cy
+                iso_cy = max(y_bot_right + 0.5 * hi, side_cy - 0.5 * hs - gutter - 0.5 * hi)
+                top_cy = max(y_bot_left + 0.5 * ht, front_cy - 0.5 * hf - gutter - 0.5 * ht)
+            else:
+                # 3-column horizontal layout: Front (left), Side (center), Iso (top-right), Top (below Front)
+                c1_w = max(wf, wt)
+                gap = max(16.0, min(gutter, (avail_w - c1_w - ws - wi) / 2.0))
+                col1_cx = x_left + 0.5 * c1_w
+                col2_cx = x_left + c1_w + gap + 0.5 * ws
+                iso_cx = x_right - 0.5 * wi
+                front_cy = y_top - 0.5 * max(hf, hs)
+                side_cy = front_cy
+                iso_cy = y_top - 0.5 * hi
+                top_cy = max(y_bot_left + 0.5 * ht, front_cy - 0.5 * hf - gap - 0.5 * ht)
+
+                self._place_view_centered(front, col1_cx, front_cy)
+                self._place_view_centered(side, col2_cx, side_cy)
+                self._place_view_centered(top, col1_cx, top_cy)
+                self._place_view_centered(iso, iso_cx, iso_cy)
+                self.sheet.update()
+                return {
+                    "front": front,
+                    "side": side,
+                    "top": top,
+                    "iso": iso,
+                    "scale": chosen_scale,
+                    "scale_label": _format_iso_scale(chosen_scale),
+                }
+        else:
+            side_cy = front_cy
+            iso_cy = None
+
+        self._place_view_centered(front, col1_cx, front_cy)
+        self._place_view_centered(side, col2_cx, side_cy)
+        self._place_view_centered(top, col1_cx, top_cy)
+        if iso is not None and iso_cy is not None:
+            self._place_view_centered(iso, col2_cx, iso_cy)
+
+        self.sheet.update()
+        return {
+            "front": front,
+            "side": side,
+            "top": top,
+            "iso": iso,
+            "scale": chosen_scale,
+            "scale_label": _format_iso_scale(chosen_scale),
+        }
+
     # ------------------------------------------------------------------
     # Native CATIA DrawingDimension Objects & 3D Associative Dimensions
     # ------------------------------------------------------------------
@@ -402,14 +604,50 @@ class TechnicalDrawingBuilder:
         self._sel.clear()
 
     def set_dimensions_color(self, dims: Sequence[DrawingDimension], rgb: tuple[int, int, int] = (0, 0, 0)) -> None:
-        """Set visual color (default ISO black) on one or more CATIA ``DrawingDimension`` objects."""
+        """
+        Set visual color (default ISO jet black ``(0, 0, 0)``) on one or more
+        CATIA ``DrawingDimension`` objects, updating both ``VisProperties`` (with
+        override inheritance=0) and the dimension/extension line & symbol colors
+        so dimensions never stay CATIA's default neon green.
+        """
         if not dims:
             return
-        self._sel.clear()
+        r, g, b = int(rgb[0]), int(rgb[1]), int(rgb[2])
+        packed_rgb = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16)
+
         for d in dims:
-            self._sel.add(d)
-        self._sel.vis_properties.set_real_color(int(rgb[0]), int(rgb[1]), int(rgb[2]), 1)
-        self._sel.clear()
+            try:
+                dl = d.get_dim_line()
+                dl.color = packed_rgb
+                for s_idx in (1, 2, 3):
+                    try:
+                        dl.set_symb_color(s_idx, packed_rgb)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            try:
+                el = d.get_dim_ext_line()
+                el.color = packed_rgb
+            except Exception:
+                pass
+
+        try:
+            fresh_sel = self.editor.selection
+            fresh_sel.clear()
+            for d in dims:
+                fresh_sel.add(d)
+            fresh_sel.vis_properties.set_real_color(r, g, b, 0)
+            fresh_sel.clear()
+        except Exception:
+            try:
+                self._sel.clear()
+                for d in dims:
+                    self._sel.add(d)
+                self._sel.vis_properties.set_real_color(r, g, b, 1)
+                self._sel.clear()
+            except Exception:
+                pass
 
     def generate_dimensions(self) -> None:
         """Invoke CATIA's associative 3D-to-2D ``GenerateDimensions`` across the sheet."""
@@ -504,30 +742,73 @@ class TechnicalDrawingBuilder:
         self,
         *,
         views: Sequence[DrawingView] | None = None,
+        exclude_views: Sequence[DrawingView] = (),
         remove_duplicates: bool = True,
         ignore_values: Sequence[float] = (),
         color_black: bool = True,
-        margin: float = 6.0,
-        step: float = 6.5,
+        margin: float = 8.5,
+        step: float = 7.0,
     ) -> list[DrawingDimension]:
         """
-        Invoke CATIA's associative 3D-to-2D ``GenerateDimensions()``, optionally
-        remove duplicate/unwanted dimensions, and automatically space out the
-        resulting genuine CATIA ``DrawingDimension`` objects around each view's
-        bounding box so they do not pile on top of each other.
+        Invoke CATIA's associative 3D-to-2D ``GenerateDimensions()`` cleanly onto
+        orthographic views (locking any ``exclude_views`` such as Isometric views),
+        deduplicate dimensions across the sheet, stagger them neatly outside each
+        view's exact geometry bounding box in ISO 129 order (smallest inner,
+        largest outer, zero text overlap, scale-compensated), and style them in
+        crisp ISO black.
         """
-        self.sheet.generate_dimensions()
-        self.sheet.update()
-
-        target_views = list(views) if views is not None else [
+        all_gen_views = [
             DrawingView(self.views.item(i).com_object)
             for i in range(3, self.views.count + 1)
         ]
+        excluded_names = {getattr(v, "name", "") for v in exclude_views if v is not None}
+        if views is not None:
+            included_names = {getattr(v, "name", "") for v in views}
+            for v in all_gen_views:
+                if v.name not in included_names:
+                    excluded_names.add(v.name)
+
+        # Snapshot pure 3D geometry bounds in view-local model coordinates BEFORE
+        # GenerateDimensions() so dimensions never distort the geometry box.
+        geom_boxes: dict[str, tuple[float, float, float, float, float]] = {}
+        for v in all_gen_views:
+            if v.name in excluded_names:
+                continue
+            try:
+                v_scale = float(v.scale) or float(self.sheet.scale) or 1.0
+            except Exception:
+                v_scale = 1.0
+            try:
+                xmin, xmax, ymin, ymax = v.size()
+                ax, ay = float(v.x_axis_data), float(v.y_axis_data)
+                geom_boxes[v.name] = (
+                    (float(xmin) - ax) / v_scale,
+                    (float(xmax) - ax) / v_scale,
+                    (float(ymin) - ay) / v_scale,
+                    (float(ymax) - ay) / v_scale,
+                    v_scale,
+                )
+            except Exception:
+                geom_boxes[v.name] = (-20.0, 20.0, -10.0, 30.0, v_scale)
+
+        prev_locks = [v.lock_status for v in all_gen_views]
+        try:
+            for v in all_gen_views:
+                if v.name in excluded_names:
+                    v.lock_status = True
+            self.sheet.generate_dimensions()
+            self.sheet.update()
+        finally:
+            for v, prev in zip(all_gen_views, prev_locks):
+                v.lock_status = prev
+
+        target_views = [v for v in all_gen_views if v.name not in excluded_names]
+        _RADIAL_TYPES = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 19}
 
         kept: list[DrawingDimension] = []
+        seen_sheet_keys: set[tuple[int, float]] = set()
         for view in target_views:
-            # Remove ignored or duplicate dimensions (iterate backwards when removing)
-            seen_keys: set[tuple[int, float]] = set()
+            # Remove ignored or duplicate dimensions across the sheet (iterate backwards)
             to_remove: list[int] = []
             for idx in range(1, view.dimensions.count + 1):
                 d = view.dimensions.item(idx)
@@ -536,10 +817,10 @@ class TechnicalDrawingBuilder:
                     to_remove.append(idx)
                     continue
                 key = (int(d.dim_type), val)
-                if remove_duplicates and key in seen_keys:
+                if remove_duplicates and key in seen_sheet_keys:
                     to_remove.append(idx)
                 else:
-                    seen_keys.add(key)
+                    seen_sheet_keys.add(key)
 
             for idx in reversed(to_remove):
                 view.dimensions.remove(idx)
@@ -547,48 +828,126 @@ class TechnicalDrawingBuilder:
             if view.dimensions.count == 0:
                 continue
 
-            # Determine local view bounding box relative to the view's axis origin
+            lx0, lx1, ly0, ly1, v_scale = geom_boxes.get(
+                view.name, (-20.0, 20.0, -10.0, 30.0, 1.0)
+            )
+            inv_s = 1.0 / (v_scale if v_scale > 1e-6 else 1.0)
+            m = float(margin) * inv_s
+            st = float(step) * inv_s
+            cx = 0.5 * (lx0 + lx1)
+            cy = 0.5 * (ly0 + ly1)
+
+            # Sheet inner-border bounds converted into view-local coordinates so
+            # no dimension ever crosses outside the ISO drawing border.
             try:
-                xmin, xmax, ymin, ymax = view.size()
-                lx0 = xmin - view.x_axis_data
-                lx1 = xmax - view.x_axis_data
-                ly0 = ymin - view.y_axis_data
-                ly1 = ymax - view.y_axis_data
+                vax, vay = float(view.x_axis_data), float(view.y_axis_data)
+                min_lx = (15.0 - vax) * inv_s
+                max_lx = (self.width - 15.0 - vax) * inv_s
+                min_ly = (15.0 - vay) * inv_s
+                max_ly = (self.height - 15.0 - vay) * inv_s
             except Exception:
-                lx0, lx1, ly0, ly1 = -20.0, 20.0, -10.0, 30.0
+                min_lx, max_lx, min_ly, max_ly = -1e6, 1e6, -1e6, 1e6
 
-            cx = (lx0 + lx1) / 2.0
-            cy = (ly0 + ly1) / 2.0
+            def _clamp(px: float, py: float) -> tuple[float, float]:
+                return (
+                    max(min_lx, min(max_lx, float(px))),
+                    max(min_ly, min(max_ly, float(py))),
+                )
 
-            # Fan out dimensions neatly across top, right, bottom, left slots
-            slot_counts = {"top": 0, "right": 0, "bottom": 0, "left": 0}
+            # Classify every dimension by true orientation using its initial bbox
+            lanes: dict[str, list[tuple[float, float, float, DrawingDimension]]] = {
+                "top": [],
+                "bottom": [],
+                "left": [],
+                "right": [],
+            }
+            radials: list[tuple[float, float, float, DrawingDimension]] = []
             view_dims: list[DrawingDimension] = []
+
             for idx in range(1, view.dimensions.count + 1):
                 d = view.dimensions.item(idx)
+                view_dims.append(d)
                 dt = int(d.dim_type)
-                # Angles/Radii/Diameters -> top or left; Distances -> right or bottom
-                if dt in (4, 5, 6, 9, 10, 11):
-                    side = "top" if slot_counts["top"] <= slot_counts["left"] else "left"
-                else:
-                    side = "right" if slot_counts["right"] <= slot_counts["bottom"] else "bottom"
-
-                k = slot_counts[side]
-                slot_counts[side] += 1
-
-                if side == "top":
-                    tx, ty = lx0 + 4.0 + k * 14.0, ly1 + margin + (k % 2) * step
-                elif side == "right":
-                    tx, ty = lx1 + margin + k * step, cy + (k - 1) * 4.5
-                elif side == "bottom":
-                    tx, ty = cx + (k - 1) * 12.0, ly0 - margin - (k % 2) * step
-                else:
-                    tx, ty = lx0 - margin - k * step, cy + (k - 1) * 5.0
-
+                val = float(d.get_value().value)
+                orig_cx, orig_cy = cx, cy
+                is_vertical = False
                 try:
-                    d.move_value(float(tx), float(ty), 0, 0)
+                    bb = d.get_boundary_box()
+                    if bb and len(bb) >= 8:
+                        orig_cx = 0.25 * (bb[0] + bb[2] + bb[4] + bb[6])
+                        orig_cy = 0.25 * (bb[1] + bb[3] + bb[5] + bb[7])
+                        edge_dx = abs(float(bb[2]) - float(bb[0]))
+                        edge_dy = abs(float(bb[3]) - float(bb[1]))
+                        is_vertical = edge_dy > edge_dx
                 except Exception:
                     pass
-                view_dims.append(d)
+
+                if dt in _RADIAL_TYPES:
+                    radials.append((val, orig_cx, orig_cy, d))
+                elif is_vertical:
+                    # Prefer nearer side, balance so neither side gets overloaded
+                    pref = "left" if orig_cx < cx else "right"
+                    other = "right" if pref == "left" else "left"
+                    lane = other if len(lanes[pref]) >= len(lanes[other]) + 2 else pref
+                    lanes[lane].append((val, orig_cx, orig_cy, d))
+                else:
+                    pref = "bottom" if orig_cy <= cy else "top"
+                    other = "top" if pref == "bottom" else "bottom"
+                    lane = other if len(lanes[pref]) >= len(lanes[other]) + 2 else pref
+                    lanes[lane].append((val, orig_cx, orig_cy, d))
+
+            # ISO 129 order: smallest dimension closest to the part, largest outermost
+            for lane_name, items in lanes.items():
+                items.sort(key=lambda t: t[0])
+                for k, (_, ox, oy, d) in enumerate(items):
+                    if lane_name == "top":
+                        tx, ty = _clamp(max(lx0, min(lx1, ox)), ly1 + m + k * st)
+                    elif lane_name == "bottom":
+                        tx, ty = _clamp(max(lx0, min(lx1, ox)), ly0 - m - k * st)
+                    elif lane_name == "right":
+                        tx, ty = _clamp(lx1 + m + k * st, max(ly0, min(ly1, oy)))
+                    else:
+                        tx, ty = _clamp(lx0 - m - k * st, max(ly0, min(ly1, oy)))
+                    try:
+                        d.move_value(tx, ty, 0, 0)
+                    except Exception:
+                        pass
+
+            # Fan radial / diameter / angle dimensions cleanly into outer corners
+            if radials:
+                radials.sort(key=lambda t: t[0])
+                top_rows = len(lanes["top"])
+                left_rows = len(lanes["left"])
+                right_rows = len(lanes["right"])
+                corner_slots = [
+                    ("tl", lx0 - m - left_rows * st, ly1 + m + max(0, top_rows - 1) * st, -1.0, 1.0),
+                    ("tr", lx1 + m + right_rows * st, ly1 + m + max(0, top_rows - 1) * st, 1.0, 1.0),
+                    ("bl", lx0 - m - left_rows * st, ly0 - m, -1.0, -1.0),
+                    ("br", lx1 + m + right_rows * st, ly0 - m, 1.0, -1.0),
+                ]
+                corner_counts = {c[0]: 0 for c in corner_slots}
+                for _, ox, oy, d in radials:
+                    key_c = ("t" if oy >= cy else "b") + ("l" if ox <= cx else "r")
+                    # Use each corner once before stacking a second leader in any corner
+                    if corner_counts[key_c] >= 1:
+                        # Prefer adjacent corner on the same horizontal side first
+                        alt_same_x = ("b" if key_c[0] == "t" else "t") + key_c[1]
+                        if corner_counts[alt_same_x] == 0:
+                            key_c = alt_same_x
+                        else:
+                            key_c = min(corner_counts, key=lambda ck: corner_counts[ck])
+                    slot = next(c for c in corner_slots if c[0] == key_c)
+                    k = corner_counts[key_c]
+                    corner_counts[key_c] += 1
+                    _, bx, by, sx, sy = slot
+                    tx, ty = _clamp(
+                        bx + sx * (k * 10.0 * inv_s),
+                        by + sy * (k * 7.0 * inv_s),
+                    )
+                    try:
+                        d.move_value(tx, ty, 0, 0)
+                    except Exception:
+                        pass
 
             if color_black and view_dims:
                 self.set_dimensions_color(view_dims, (0, 0, 0))
@@ -937,8 +1296,15 @@ class TechnicalDrawingBuilder:
         output_path: str | os.PathLike,
         *,
         printer_name: str | None = "Microsoft Print to PDF",
+        monochrome: bool = True,
     ) -> Path:
-        """Export the active CATIA Drawing Sheet directly to a PDF file."""
+        """
+        Export the active CATIA Drawing Sheet directly to a clean PDF file.
+
+        When ``monochrome=True`` (default), sets ``PageSetup.Color`` to
+        ``catColorMonochrome`` so all lines and dimensions print in crisp ISO
+        black-on-white without green/cyan analysis colors.
+        """
         self.sheet.update()
         out = Path(output_path).resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -952,6 +1318,11 @@ class TechnicalDrawingBuilder:
         ps.choose_best_orientation = False
         ps.orientation = self.sheet.orientation
         ps.fit_to_sheet_format = True
+        if monochrome:
+            try:
+                ps.color = CatPrintColor.catColorMonochrome
+            except Exception:
+                pass
 
         self.sheet.print_to_file(str(out))
         return out

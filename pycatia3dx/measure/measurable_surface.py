@@ -7,6 +7,7 @@
         and thus help debugging in pycatia.
         
 """
+from pycatia3dx.measure._com_arrays import call_doubles_out_method
 from pycatia3dx.measure.measurable_in_context import MeasurableInContext
 
 
@@ -87,7 +88,13 @@ class MeasurableSurface(MeasurableInContext):
 
         :return: tuple
         """
-        return self.com_object.GetArea_COfG()
+        try:
+            direct = self.com_object.GetArea_COfG()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetArea_COfG", 4)
 
     def get_c_of_g(self) -> tuple:
         """
@@ -115,7 +122,13 @@ class MeasurableSurface(MeasurableInContext):
 
         :return: tuple
         """
-        return self.com_object.GetCOfG()
+        try:
+            direct = self.com_object.GetCOfG()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
+        return call_doubles_out_method(self, "GetCOfG", 3)
 
     def get_perimeter(self) -> float:
         """

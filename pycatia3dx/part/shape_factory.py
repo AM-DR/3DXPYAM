@@ -586,7 +586,7 @@ class ShapeFactory(Factory):
             i_face_to_draft: Reference,
             i_neutral: Reference,
             i_neutral_mode: int,
-            i_parting: Reference,
+            i_parting: Reference | None,
             i_dir_x: float,
             i_dir_y: float,
             i_dir_z: float,
@@ -658,7 +658,7 @@ class ShapeFactory(Factory):
         :param Reference i_face_to_draft:
         :param Reference i_neutral:
         :param int i_neutral_mode:
-        :param Reference i_parting:
+        :param Reference | None i_parting:
         :param float i_dir_x:
         :param float i_dir_y:
         :param float i_dir_z:
@@ -672,7 +672,7 @@ class ShapeFactory(Factory):
                 i_face_to_draft.com_object,
                 i_neutral.com_object,
                 i_neutral_mode,
-                i_parting.com_object,
+                i_parting.com_object if i_parting is not None else None,
                 i_dir_x,
                 i_dir_y,
                 i_dir_z,

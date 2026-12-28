@@ -7,7 +7,7 @@
         and thus help debugging in pycatia.
         
 """
-from pycatia3dx import CATScriptLanguage
+from pycatia3dx.system.enums import CATScriptLanguage
 from pycatia3dx.measure.measurable_surface import MeasurableSurface
 
 
@@ -80,6 +80,12 @@ class MeasurablePlane(MeasurableSurface):
 
         :return: tuple
         """
+        try:
+            direct = self.com_object.GetPlane()
+            if isinstance(direct, (tuple, list)):
+                return tuple(float(v) for v in direct)
+        except Exception:
+            pass
         vba_function_name = 'get_plane'
         vba_code = """
         Public Function get_plane(measurable_plane)

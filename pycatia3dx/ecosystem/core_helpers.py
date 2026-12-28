@@ -224,11 +224,13 @@ def _ensure_prd_workbench(dx: Any, app: Any, *, bootstrap_if_empty: bool = True)
             except Exception:
                 continue
 
-    if not bootstrap_if_empty or dx is None or not hasattr(dx, "client"):
+    if not bootstrap_if_empty or dx is None:
         return False, None
 
     # 2. Cleanly bootstrap PrsConfiguration on an empty session via language-independent PLM search
-    client = dx.client
+    client = dx.client if hasattr(dx, "client") else dx
+    if not hasattr(client, "search_plm") or not hasattr(client, "open_plm_object"):
+        return False, None
     prev_win_names: set[str] = set()
     try:
         for i in range(1, _safe_window_count(app) + 1):
@@ -333,7 +335,10 @@ def open_part_in_physical_product(
         "3D Part",
     )
 
-    # 2. If active editor is an existing Physical Product, ensure PrsConfiguration and insert a 3D Part
+    # 2. If active editor is an *empty* Physical Product (no existing 3D shapes or
+    #    child instances), ensure PrsConfiguration and insert a 3D Part inside it.
+    #    Never pollute an already-populated 3D Part or Assembly — let Step 3 open
+    #    a clean standalone 3D Part in its own window instead.
     if _safe_window_count(app) > 0:
         try:
             ed_cur = app.active_editor
@@ -341,35 +346,36 @@ def open_part_in_physical_product(
             ro_cur = ps_cur.root_occurrence
             vr_cur = ro_cur.reference_root_occurrence_of
 
-            if _safe_workbench_id(app) not in PRD_WORKBENCHES:
-                for wb_target in ("PrsConfiguration", "Assembly"):
-                    try:
-                        app.start_workbench(wb_target)
-                        time.sleep(0.35)
-                        if _safe_workbench_id(app) in PRD_WORKBENCHES:
-                            break
-                    except Exception:
-                        continue
+            if vr_cur.rep_instances.count == 0 and vr_cur.instances.count == 0:
+                if _safe_workbench_id(app) not in PRD_WORKBENCHES:
+                    for wb_target in ("PrsConfiguration", "Assembly"):
+                        try:
+                            app.start_workbench(wb_target)
+                            time.sleep(0.35)
+                            if _safe_workbench_id(app) in PRD_WORKBENCHES:
+                                break
+                        except Exception:
+                            continue
 
-            if _safe_workbench_id(app) in PRD_WORKBENCHES:
-                before_cnt = vr_cur.instances.count
-                sel_cur = ed_cur.selection
-                sel_cur.clear()
-                sel_cur.add(ro_cur)
-                app.start_command(cmd_3d_part)
-                t0 = time.time()
-                while time.time() - t0 < min(timeout, 20.0):
-                    time.sleep(0.4)
-                    if vr_cur.instances.count > before_cnt:
-                        inst = VPMInstance(vr_cur.instances.item(vr_cur.instances.count).com_object)
-                        ref_child = inst.reference_instance_of
-                        if ref_child.rep_instances.count > 0:
-                            ri = VPMRepInstance(ref_child.rep_instances.item(1).com_object)
-                            sel_cur.clear()
-                            if name:
-                                _set_vpm_title(ref_child, name)
-                            return ed_cur, Part(ri.reference_instance_of.get_item("Part").com_object)
-                sel_cur.clear()
+                if _safe_workbench_id(app) in PRD_WORKBENCHES:
+                    before_cnt = vr_cur.instances.count
+                    sel_cur = ed_cur.selection
+                    sel_cur.clear()
+                    sel_cur.add(ro_cur)
+                    app.start_command(cmd_3d_part)
+                    t0 = time.time()
+                    while time.time() - t0 < min(timeout, 20.0):
+                        time.sleep(0.4)
+                        if vr_cur.instances.count > before_cnt:
+                            inst = VPMInstance(vr_cur.instances.item(vr_cur.instances.count).com_object)
+                            ref_child = inst.reference_instance_of
+                            if ref_child.rep_instances.count > 0:
+                                ri = VPMRepInstance(ref_child.rep_instances.item(1).com_object)
+                                sel_cur.clear()
+                                if name:
+                                    _set_vpm_title(ref_child, name)
+                                return ed_cur, Part(ri.reference_instance_of.get_item("Part").com_object)
+                    sel_cur.clear()
         except Exception:
             pass
 
@@ -467,6 +473,139 @@ def open_part_in_physical_product(
                 continue
 
     raise RuntimeError("Unable to create a 3D Part inside a Physical Product.")
+
+
+def create_physical_product(
+    dx: Any,
+    app: Any | None = None,
+    *,
+    name: str | None = None,
+    description: str | None = None,
+    timeout: float = 25.0,
+):
+    """
+    Create a brand-new empty ``Physical Product`` (``VPMReference`` / Assembly)
+    in its own authoring window — popup-free across R2025x–R2027x and all UI
+    languages.
+
+    On R2027x (``release >= 429``), avoids calling ``PLMNewService.PLMCreate("VPMReference")``
+    (which can raise a ``Licensing: Operation not authorized`` dialog on standard
+    Mechanical/Academic roles) and instead uses the localized
+    ``PRDCmdWorkshop.PLMCmdInsertNewProductDirectCtx`` command + ``PLMOpenInNewWindow``.
+
+    Returns:
+        Tuple ``(editor, root_occurrence)``.
+    """
+    client = dx.client if (dx is not None and hasattr(dx, "client")) else dx
+    if app is None:
+        if dx is not None and hasattr(dx, "catia"):
+            app = dx.catia
+        elif client is not None and hasattr(client, "application"):
+            app = client.application
+
+    rel = 0
+    try:
+        rel = int(app.system_configuration.release)
+    except Exception:
+        pass
+
+    # 1. Pre-R2027x (or explicit mock with release < 429): direct PLMNewService("VPMReference")
+    if 0 < rel < 429 and client is not None and hasattr(client, "create_plm_entity"):
+        try:
+            ed_nat = client.create_plm_entity("VPMReference", name=name, description=description)
+            ps_nat = PLMProductService(ed_nat.get_service("PLMProductService").com_object)
+            return ed_nat, ps_nat.root_occurrence
+        except Exception:
+            pass
+
+    # 2. R2027x+ license-safe path: PrsConfiguration -> localized "Product" insert -> PLMOpenInNewWindow
+    cmd_product = resolve_command_title(
+        app,
+        "PRDCmdWorkshop",
+        "PRDCmdWorkshop.PLMCmdInsertNewProductDirectCtx.Title",
+        "Product",
+    )
+    ok_prd, seed_win = _ensure_prd_workbench(client, app, bootstrap_if_empty=True)
+    if ok_prd and client is not None and hasattr(client, "open_in_new_window"):
+        host_win = None
+        new_inst = None
+        child_ref = None
+        try:
+            host_win = app.active_window
+            ed_host = app.active_editor
+            ps_host = PLMProductService(ed_host.get_service("PLMProductService").com_object)
+            ro_host = ps_host.root_occurrence
+            vr_host = ro_host.reference_root_occurrence_of
+            before_n = vr_host.instances.count
+
+            sel = ed_host.selection
+            sel.clear()
+            sel.add(ro_host)
+            app.start_command(cmd_product)
+
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                time.sleep(0.35)
+                if vr_host.instances.count > before_n:
+                    cand_inst = VPMInstance(vr_host.instances.item(vr_host.instances.count).com_object)
+                    new_inst = cand_inst
+                    child_ref = cand_inst.reference_instance_of
+                    break
+            sel.clear()
+
+            if child_ref is not None:
+                if name:
+                    _set_vpm_title(child_ref, name)
+                if description:
+                    try:
+                        unwrap_com_arg(child_ref).SetAttributeValue("V_description", str(description))
+                    except Exception:
+                        pass
+                ed_new = client.open_in_new_window(child_ref)
+                time.sleep(0.4)
+                new_win = app.active_window
+
+                # Keep any pre-existing host window clean by removing the temporary child link
+                if seed_win is None and host_win is not None and new_inst is not None:
+                    try:
+                        host_win.activate()
+                        sel_h = app.active_editor.selection
+                        sel_h.clear()
+                        sel_h.add(new_inst)
+                        sel_h.delete()
+                        sel_h.clear()
+                        new_win.activate()
+                    except Exception:
+                        try:
+                            new_win.activate()
+                        except Exception:
+                            pass
+
+                ps_new = PLMProductService(ed_new.get_service("PLMProductService").com_object)
+                return ed_new, ps_new.root_occurrence
+        except Exception:
+            pass
+        finally:
+            if seed_win is not None:
+                try:
+                    seed_win.close()
+                except Exception:
+                    pass
+
+    # 3. Fallback via PLMNewService ONLY when release < 429 (avoids R2027x Licensing modal popup)
+    if rel < 429 and client is not None and hasattr(client, "create_plm_entity"):
+        try:
+            ed_fb = client.create_plm_entity("VPMReference", name=name, description=description)
+            ps_fb = PLMProductService(ed_fb.get_service("PLMProductService").com_object)
+            return ed_fb, ps_fb.root_occurrence
+        except Exception:
+            pass
+
+    raise RuntimeError(
+        "Unable to create a Physical Product (VPMReference). On 3DEXPERIENCE R2027x+, ensure "
+        "a Physical Product window is open or that at least one VPMReference exists in your "
+        "PLM collaborative space so PrsConfiguration can be bootstrapped without PLMCreate."
+    )
 
 
 def param_name_for_relation(part: Part, param: Any) -> str:

@@ -73,5 +73,23 @@ class PLMOccurrence(AnyObject):
         from pycatia3dx.plm_modeller_base.plm_occurrences import PLMOccurrences
         return PLMOccurrences(self.com_object.PLMOccurrences)
 
+    @property
+    def name(self) -> str:
+        """Return occurrence name, falling back to ``PLMEntity.Name`` when COM ``Name`` fails."""
+        try:
+            return self.com_object.Name
+        except Exception:
+            try:
+                return self.plm_entity.name
+            except Exception:
+                return ""
+
+    @name.setter
+    def name(self, value: str) -> None:
+        try:
+            self.com_object.Name = value
+        except Exception:
+            self.plm_entity.name = value
+
     def __repr__(self):
         return f'PLMOccurrence(name="{self.name}")'
